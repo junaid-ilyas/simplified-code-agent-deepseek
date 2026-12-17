@@ -1,0 +1,13 @@
+node_modules
+npm-debug.log
+tests
+.agent_input
+.git
+*.md
+docs
+k8s
+sql
+proto
+openapi.yaml
+docker-compose.yml
+.env

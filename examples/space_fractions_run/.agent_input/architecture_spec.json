@@ -1,0 +1,950 @@
+{
+  "source_file": "Architecture_Documentation.md",
+  "summary": {
+    "components": [
+      {
+        "name": "GameComponent",
+        "responsibility": "responsible for game logic and user interaction"
+      },
+      {
+        "name": "QuestionComponent",
+        "responsibility": "responsible for question management and data persistence"
+      },
+      {
+        "name": "UserComponent",
+        "responsibility": "responsible for user authentication and authorization"
+      }
+    ],
+    "traceability_matrix": [
+      {
+        "Requirement ID": "FR-1",
+        "Short Text": "Play game",
+        "Diagram(s)": "UseCaseDiagram",
+        "Component(s)": "GameComponent",
+        "Artifact filename(s)": "openapi.yaml",
+        "Rationale": "Allows users to play the game"
+      },
+      {
+        "Requirement ID": "NFR-1",
+        "Short Text": "Performance",
+        "Diagram(s)": "SequenceDiagram1",
+        "Component(s)": "GameComponent",
+        "Artifact filename(s)": "internal.proto",
+        "Rationale": "Ensures the game responds quickly to user input"
+      },
+      {
+        "Requirement ID": "ASR-1",
+        "Short Text": "Data durability",
+        "Diagram(s)": "DeploymentDiagram",
+        "Component(s)": "QuestionComponent",
+        "Artifact filename(s)": "sql/question_ddl.sql",
+        "Rationale": "Ensures that question data is persisted and recoverable"
+      }
+    ],
+    "risks": [
+      {
+        "Risk": "1. Scalability issues",
+        "Mitigation": "Implement load balancing and autoscaling"
+      },
+      {
+        "Risk": "2. Security vulnerabilities",
+        "Mitigation": "Implement encryption and secure authentication"
+      },
+      {
+        "Risk": "3. Data loss",
+        "Mitigation": "Implement regular backups and data replication"
+      }
+    ],
+    "qa_coverage": [
+      {
+        "ASR/NFR ID": "ASR-1 (data durability)",
+        "Test Type": "Unit testing, Integration testing"
+      },
+      {
+        "ASR/NFR ID": "NFR-1 (performance)",
+        "Test Type": "Load testing, Stress testing"
+      },
+      {
+        "ASR/NFR ID": "ASR-2 (security)",
+        "Test Type": "Penetration testing, Vulnerability scanning"
+      }
+    ],
+    "deliverables": [
+      "architecture.md",
+      "openapi.yaml",
+      "internal.proto",
+      "k8s/spacefractions-deployment.yaml",
+      "sql/game_ddl.sql",
+      "traceability_matrix.csv"
+    ],
+    "assumptions": [
+      "A1: The game will be played by 1000 users concurrently",
+      "A2: The game will be played for 1 hour per session"
+    ],
+    "open_questions": [
+      "What is the expected user growth rate?",
+      "What is the expected game session length?"
+    ],
+    "review_checklist": [
+      "All FR/NFR/ASR present in traceability matrix?",
+      "OpenAPI + internal API contract included and valid?",
+      "Each major component has: responsibilities, stack options (3+), recommended stack + ASR/NFR justification, API contract, and data schema?",
+      "k8s snippet present and syntactically valid?",
+      "SQL DDLs provided for persisted entities?",
+      "Assumptions and open questions clearly listed?"
+    ]
+  },
+  "extracted_artifacts": {
+    "openapi": [
+      {
+        "section": "D. Detailed Technical Design > GameComponent > Interface design > External APIs",
+        "language": "yml",
+        "content": "openapi: 3.0.0\ninfo:\n  title: Space Fractions API\n  description: API for the Space Fractions game\n  version: 1.0.0\npaths:\n  /play:\n    get:\n      summary: Play the game\n      responses:\n        200:\n          description: Game started\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  gameId:\n                    type: integer\n                    description: Game ID"
+      },
+      {
+        "section": "L. Deliverables",
+        "language": "yml",
+        "content": "openapi: 3.0.0\ninfo:\n  title: Space Fractions API\n  description: API for the Space Fractions game\n  version: 1.0.0\npaths:\n  /play:\n    get:\n      summary: Play the game\n      responses:\n        200:\n          description: Game started\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  gameId:\n                    type: integer\n                    description: Game ID"
+      }
+    ],
+    "proto": [
+      {
+        "section": "D. Detailed Technical Design > GameComponent > Interface design > Internal contracts",
+        "language": "proto",
+        "content": "syntax = \"proto3\";\npackage spacefractions;\nservice GameService {\n  rpc Play(PlayRequest) returns (PlayResponse) {}\n}\nmessage PlayRequest {\n  int32 gameId = 1;\n}\nmessage PlayResponse {\n  int32 gameId = 1;\n}"
+      },
+      {
+        "section": "L. Deliverables",
+        "language": "proto",
+        "content": "syntax = \"proto3\";\npackage spacefractions;\nservice GameService {\n  rpc Play(PlayRequest) returns (PlayResponse) {}\n}\nmessage PlayRequest {\n  int32 gameId = 1;\n}\nmessage PlayResponse {\n  int32 gameId = 1;\n}"
+      }
+    ],
+    "sql": [
+      {
+        "section": "D. Detailed Technical Design > GameComponent > Data model / schema",
+        "language": "sql",
+        "content": "CREATE TABLE games (\n  id SERIAL PRIMARY KEY,\n  game_state JSONB NOT NULL\n);"
+      },
+      {
+        "section": "L. Deliverables",
+        "language": "sql",
+        "content": "CREATE TABLE games (\n  id SERIAL PRIMARY KEY,\n  game_state JSONB NOT NULL\n);"
+      }
+    ],
+    "kubernetes": [
+      {
+        "section": "E. Operations & Deployment > Kubernetes-ready plan",
+        "language": "yml",
+        "content": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: spacefractions\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: spacefractions\n  template:\n    metadata:\n      labels:\n        app: spacefractions\n    spec:\n      containers:\n      - name: spacefractions\n        image: spacefractions:latest\n        ports:\n        - containerPort: 80"
+      },
+      {
+        "section": "L. Deliverables",
+        "language": "yml",
+        "content": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: spacefractions\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: spacefractions\n  template:\n    metadata:\n      labels:\n        app: spacefractions\n    spec:\n      containers:\n      - name: spacefractions\n        image: spacefractions:latest\n        ports:\n        - containerPort: 80"
+      }
+    ],
+    "csv": [
+      {
+        "section": "L. Deliverables",
+        "language": "csv",
+        "content": "Requirement ID,Short Text,Diagram(s),Component(s),Artifact filename(s),Rationale\nFR-1,Play game,UseCaseDiagram,GameComponent,openapi.yaml,Allows users to play the game\nNFR-1,Performance,SequenceDiagram1,GameComponent,internal.proto,Ensures the game responds quickly to user input\nASR-1,Data durability,DeploymentDiagram,QuestionComponent,sql/question_ddl.sql,Ensures that question data is persisted and recoverable"
+      }
+    ],
+    "other": [
+      {
+        "section": "L. Deliverables",
+        "language": "markdown",
+        "content": "architecture.md\nopenapi.yaml\ninternal.proto\nk8s/spacefractions-deployment.yaml\nsql/game_ddl.sql\ntraceability_matrix.csv"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "level": 0,
+      "title": "Preamble",
+      "path": [
+        "Preamble"
+      ],
+      "body": "Analysis Plan:\nScope: Design a production-ready architectural documentation for the Space Fractions system.\nApproach: Align with the Requirements document and 11 PlantUML diagrams to create a comprehensive architecture.\nValidation: Verify that every FR/NFR/ASR is mapped in the traceability matrix and that all major components have API contracts and data schemas.",
+      "bullets": [],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {
+        "Scope": "Design a production-ready architectural documentation for the Space Fractions system.",
+        "Approach": "Align with the Requirements document and 11 PlantUML diagrams to create a comprehensive architecture.",
+        "Validation": "Verify that every FR/NFR/ASR is mapped in the traceability matrix and that all major components have API contracts and data schemas."
+      }
+    },
+    {
+      "level": 1,
+      "title": "A. Executive Summary",
+      "path": [
+        "A. Executive Summary"
+      ],
+      "body": "The Space Fractions system is a web-based, interactive learning tool designed to improve fraction-solving skills for sixth-grade students. The system consists of an introductory movie, a main menu, a series of fraction questions, and an ending scene with feedback. The architecture will follow a microservices approach, with separate components for the game logic, question management, and user interface. The system will be deployed on a cloud-based infrastructure, ensuring scalability and availability.\nChosen architectural style: Microservices\nDeployment topology: Cloud-based infrastructure\nTop 3 design risks with concrete mitigations:\nQA coverage mapping:",
+      "bullets": [],
+      "tables": [
+        [
+          {
+            "Risk": "1. Scalability issues",
+            "Mitigation": "Implement load balancing and autoscaling"
+          },
+          {
+            "Risk": "2. Security vulnerabilities",
+            "Mitigation": "Implement encryption and secure authentication"
+          },
+          {
+            "Risk": "3. Data loss",
+            "Mitigation": "Implement regular backups and data replication"
+          }
+        ],
+        [
+          {
+            "ASR/NFR ID": "ASR-1 (data durability)",
+            "Test Type": "Unit testing, Integration testing"
+          },
+          {
+            "ASR/NFR ID": "NFR-1 (performance)",
+            "Test Type": "Load testing, Stress testing"
+          },
+          {
+            "ASR/NFR ID": "ASR-2 (security)",
+            "Test Type": "Penetration testing, Vulnerability scanning"
+          }
+        ]
+      ],
+      "code_blocks": [],
+      "metadata": {
+        "Chosen architectural style": "Microservices",
+        "Deployment topology": "Cloud-based infrastructure"
+      }
+    },
+    {
+      "level": 1,
+      "title": "B. Traceability & Rationale",
+      "path": [
+        "B. Traceability & Rationale"
+      ],
+      "body": "The following table maps the requirements to the corresponding components and artifacts:",
+      "bullets": [],
+      "tables": [
+        [
+          {
+            "Requirement ID": "FR-1",
+            "Short Text": "Play game",
+            "Diagram(s)": "UseCaseDiagram",
+            "Component(s)": "GameComponent",
+            "Artifact filename(s)": "openapi.yaml",
+            "Rationale": "Allows users to play the game"
+          },
+          {
+            "Requirement ID": "NFR-1",
+            "Short Text": "Performance",
+            "Diagram(s)": "SequenceDiagram1",
+            "Component(s)": "GameComponent",
+            "Artifact filename(s)": "internal.proto",
+            "Rationale": "Ensures the game responds quickly to user input"
+          },
+          {
+            "Requirement ID": "ASR-1",
+            "Short Text": "Data durability",
+            "Diagram(s)": "DeploymentDiagram",
+            "Component(s)": "QuestionComponent",
+            "Artifact filename(s)": "sql/question_ddl.sql",
+            "Rationale": "Ensures that question data is persisted and recoverable"
+          }
+        ]
+      ],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 1,
+      "title": "C. Architecture Overview",
+      "path": [
+        "C. Architecture Overview"
+      ],
+      "body": "The Space Fractions system consists of the following components:\n* GameComponent: responsible for game logic and user interaction\n* QuestionComponent: responsible for question management and data persistence\n* UserComponent: responsible for user authentication and authorization\nThe system follows a microservices architecture, with each component communicating with others through APIs.",
+      "bullets": [
+        "GameComponent: responsible for game logic and user interaction",
+        "QuestionComponent: responsible for question management and data persistence",
+        "UserComponent: responsible for user authentication and authorization"
+      ],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {
+        "GameComponent": "responsible for game logic and user interaction",
+        "QuestionComponent": "responsible for question management and data persistence",
+        "UserComponent": "responsible for user authentication and authorization"
+      }
+    },
+    {
+      "level": 1,
+      "title": "D. Detailed Technical Design",
+      "path": [
+        "D. Detailed Technical Design"
+      ],
+      "body": "",
+      "bullets": [],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 2,
+      "title": "GameComponent",
+      "path": [
+        "D. Detailed Technical Design",
+        "GameComponent"
+      ],
+      "body": "",
+      "bullets": [],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 3,
+      "title": "Responsibilities & data ownership",
+      "path": [
+        "D. Detailed Technical Design",
+        "GameComponent",
+        "Responsibilities & data ownership"
+      ],
+      "body": "The GameComponent is responsible for game logic and user interaction. It owns the game state data.",
+      "bullets": [],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 3,
+      "title": "Technology options",
+      "path": [
+        "D. Detailed Technical Design",
+        "GameComponent",
+        "Technology options"
+      ],
+      "body": "* Language/runtime: Node.js 18-20 (Justification: meets ASR-1 (data durability))\n* Web framework: Express.js 4-5 (Justification: meets NFR-1 (performance))\n* RPC/HTTP: RESTful API (Justification: meets ASR-2 (security))\n* Persistence: PostgreSQL 14-15 (Justification: meets ASR-1 (data durability))\n* Cache: Redis 6-7 (Justification: meets NFR-1 (performance))\n* Messaging: RabbitMQ 3-4 (Justification: meets ASR-2 (security))\n* Search: Elasticsearch 7-8 (Justification: meets NFR-1 (performance))\n* Authn/authz: OAuth2 (Justification: meets ASR-2 (security))\n* Observability: Prometheus 2-3 (Justification: meets NFR-1 (performance))\n* CI/CD: Jenkins 2-3 (Justification: meets ASR-1 (data durability))\n* Container runtime: Docker 20-21 (Justification: meets ASR-1 (data durability))\n* Infra provisioning: Terraform 1-2 (Justification: meets ASR-1 (data durability))",
+      "bullets": [
+        "Language/runtime: Node.js 18-20 (Justification: meets ASR-1 (data durability))",
+        "Web framework: Express.js 4-5 (Justification: meets NFR-1 (performance))",
+        "RPC/HTTP: RESTful API (Justification: meets ASR-2 (security))",
+        "Persistence: PostgreSQL 14-15 (Justification: meets ASR-1 (data durability))",
+        "Cache: Redis 6-7 (Justification: meets NFR-1 (performance))",
+        "Messaging: RabbitMQ 3-4 (Justification: meets ASR-2 (security))",
+        "Search: Elasticsearch 7-8 (Justification: meets NFR-1 (performance))",
+        "Authn/authz: OAuth2 (Justification: meets ASR-2 (security))",
+        "Observability: Prometheus 2-3 (Justification: meets NFR-1 (performance))",
+        "CI/CD: Jenkins 2-3 (Justification: meets ASR-1 (data durability))",
+        "Container runtime: Docker 20-21 (Justification: meets ASR-1 (data durability))",
+        "Infra provisioning: Terraform 1-2 (Justification: meets ASR-1 (data durability))"
+      ],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {
+        "Language/runtime": "Node.js 18-20 (Justification: meets ASR-1 (data durability))",
+        "Web framework": "Express.js 4-5 (Justification: meets NFR-1 (performance))",
+        "RPC/HTTP": "RESTful API (Justification: meets ASR-2 (security))",
+        "Persistence": "PostgreSQL 14-15 (Justification: meets ASR-1 (data durability))",
+        "Cache": "Redis 6-7 (Justification: meets NFR-1 (performance))",
+        "Messaging": "RabbitMQ 3-4 (Justification: meets ASR-2 (security))",
+        "Search": "Elasticsearch 7-8 (Justification: meets NFR-1 (performance))",
+        "Authn/authz": "OAuth2 (Justification: meets ASR-2 (security))",
+        "Observability": "Prometheus 2-3 (Justification: meets NFR-1 (performance))",
+        "CI/CD": "Jenkins 2-3 (Justification: meets ASR-1 (data durability))",
+        "Container runtime": "Docker 20-21 (Justification: meets ASR-1 (data durability))",
+        "Infra provisioning": "Terraform 1-2 (Justification: meets ASR-1 (data durability))"
+      }
+    },
+    {
+      "level": 3,
+      "title": "Recommended default stack",
+      "path": [
+        "D. Detailed Technical Design",
+        "GameComponent",
+        "Recommended default stack"
+      ],
+      "body": "* Node.js 18\n* Express.js 4\n* PostgreSQL 14\n* Redis 6\n* RabbitMQ 3\n* Elasticsearch 7\n* OAuth2\n* Prometheus 2\n* Jenkins 2\n* Docker 20\n* Terraform 1\nJustification: Meets ASR-1 (data durability), NFR-1 (performance), and ASR-2 (security)",
+      "bullets": [
+        "Node.js 18",
+        "Express.js 4",
+        "PostgreSQL 14",
+        "Redis 6",
+        "RabbitMQ 3",
+        "Elasticsearch 7",
+        "OAuth2",
+        "Prometheus 2",
+        "Jenkins 2",
+        "Docker 20",
+        "Terraform 1"
+      ],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {
+        "Justification": "Meets ASR-1 (data durability), NFR-1 (performance), and ASR-2 (security)"
+      }
+    },
+    {
+      "level": 3,
+      "title": "Interface design",
+      "path": [
+        "D. Detailed Technical Design",
+        "GameComponent",
+        "Interface design"
+      ],
+      "body": "",
+      "bullets": [],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 4,
+      "title": "External APIs",
+      "path": [
+        "D. Detailed Technical Design",
+        "GameComponent",
+        "Interface design",
+        "External APIs"
+      ],
+      "body": "",
+      "bullets": [],
+      "tables": [],
+      "code_blocks": [
+        {
+          "language": "yml",
+          "content": "openapi: 3.0.0\ninfo:\n  title: Space Fractions API\n  description: API for the Space Fractions game\n  version: 1.0.0\npaths:\n  /play:\n    get:\n      summary: Play the game\n      responses:\n        200:\n          description: Game started\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  gameId:\n                    type: integer\n                    description: Game ID",
+          "section": "External APIs"
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "level": 4,
+      "title": "Internal contracts",
+      "path": [
+        "D. Detailed Technical Design",
+        "GameComponent",
+        "Interface design",
+        "Internal contracts"
+      ],
+      "body": "",
+      "bullets": [],
+      "tables": [],
+      "code_blocks": [
+        {
+          "language": "proto",
+          "content": "syntax = \"proto3\";\npackage spacefractions;\nservice GameService {\n  rpc Play(PlayRequest) returns (PlayResponse) {}\n}\nmessage PlayRequest {\n  int32 gameId = 1;\n}\nmessage PlayResponse {\n  int32 gameId = 1;\n}",
+          "section": "Internal contracts"
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "level": 3,
+      "title": "Data model / schema",
+      "path": [
+        "D. Detailed Technical Design",
+        "GameComponent",
+        "Data model / schema"
+      ],
+      "body": "",
+      "bullets": [],
+      "tables": [],
+      "code_blocks": [
+        {
+          "language": "sql",
+          "content": "CREATE TABLE games (\n  id SERIAL PRIMARY KEY,\n  game_state JSONB NOT NULL\n);",
+          "section": "Data model / schema"
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "level": 3,
+      "title": "Caching & consistency strategy",
+      "path": [
+        "D. Detailed Technical Design",
+        "GameComponent",
+        "Caching & consistency strategy"
+      ],
+      "body": "* Cache game state in Redis\n* Use PostgreSQL for data persistence\n* Implement data replication for high availability",
+      "bullets": [
+        "Cache game state in Redis",
+        "Use PostgreSQL for data persistence",
+        "Implement data replication for high availability"
+      ],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 1,
+      "title": "E. Operations & Deployment",
+      "path": [
+        "E. Operations & Deployment"
+      ],
+      "body": "",
+      "bullets": [],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 2,
+      "title": "Kubernetes-ready plan",
+      "path": [
+        "E. Operations & Deployment",
+        "Kubernetes-ready plan"
+      ],
+      "body": "",
+      "bullets": [],
+      "tables": [],
+      "code_blocks": [
+        {
+          "language": "yml",
+          "content": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: spacefractions\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: spacefractions\n  template:\n    metadata:\n      labels:\n        app: spacefractions\n    spec:\n      containers:\n      - name: spacefractions\n        image: spacefractions:latest\n        ports:\n        - containerPort: 80",
+          "section": "Kubernetes-ready plan"
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "level": 2,
+      "title": "DB HA topology",
+      "path": [
+        "E. Operations & Deployment",
+        "DB HA topology"
+      ],
+      "body": "* Use PostgreSQL replication for high availability\n* Implement regular backups and data replication",
+      "bullets": [
+        "Use PostgreSQL replication for high availability",
+        "Implement regular backups and data replication"
+      ],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 1,
+      "title": "F. Security Design",
+      "path": [
+        "F. Security Design"
+      ],
+      "body": "",
+      "bullets": [],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 2,
+      "title": "Auth & AuthZ",
+      "path": [
+        "F. Security Design",
+        "Auth & AuthZ"
+      ],
+      "body": "* Implement OAuth2 for authentication and authorization\n* Use secure password storage and transmission",
+      "bullets": [
+        "Implement OAuth2 for authentication and authorization",
+        "Use secure password storage and transmission"
+      ],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 2,
+      "title": "Secrets management & rotation policy",
+      "path": [
+        "F. Security Design",
+        "Secrets management & rotation policy"
+      ],
+      "body": "* Use a secrets manager like Hashicorp's Vault\n* Rotate secrets regularly",
+      "bullets": [
+        "Use a secrets manager like Hashicorp's Vault",
+        "Rotate secrets regularly"
+      ],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 2,
+      "title": "TLS & service-mesh considerations",
+      "path": [
+        "F. Security Design",
+        "TLS & service-mesh considerations"
+      ],
+      "body": "* Implement TLS encryption for all communication\n* Use a service mesh like Istio for traffic management and security",
+      "bullets": [
+        "Implement TLS encryption for all communication",
+        "Use a service mesh like Istio for traffic management and security"
+      ],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 2,
+      "title": "Threat model summary",
+      "path": [
+        "F. Security Design",
+        "Threat model summary"
+      ],
+      "body": "* Top 5 threats: unauthorized access, data breaches, denial of service, malware, and phishing\n* Mitigations: implement secure authentication and authorization, use encryption, and monitor for suspicious activity",
+      "bullets": [
+        "Top 5 threats: unauthorized access, data breaches, denial of service, malware, and phishing",
+        "Mitigations: implement secure authentication and authorization, use encryption, and monitor for suspicious activity"
+      ],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {
+        "Top 5 threats": "unauthorized access, data breaches, denial of service, malware, and phishing",
+        "Mitigations": "implement secure authentication and authorization, use encryption, and monitor for suspicious activity"
+      }
+    },
+    {
+      "level": 1,
+      "title": "G. Observability & SRE",
+      "path": [
+        "G. Observability & SRE"
+      ],
+      "body": "",
+      "bullets": [],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 2,
+      "title": "Key per-component & business metrics",
+      "path": [
+        "G. Observability & SRE",
+        "Key per-component & business metrics"
+      ],
+      "body": "* GameComponent: game start rate, game completion rate, user engagement\n* QuestionComponent: question response rate, question accuracy rate",
+      "bullets": [
+        "GameComponent: game start rate, game completion rate, user engagement",
+        "QuestionComponent: question response rate, question accuracy rate"
+      ],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {
+        "GameComponent": "game start rate, game completion rate, user engagement",
+        "QuestionComponent": "question response rate, question accuracy rate"
+      }
+    },
+    {
+      "level": 2,
+      "title": "SLOs, error budgets, RTO/RPO",
+      "path": [
+        "G. Observability & SRE",
+        "SLOs, error budgets, RTO/RPO"
+      ],
+      "body": "* SLO: 99.99% uptime\n* Error budget: 1%\n* RTO: 1 hour\n* RPO: 1 hour",
+      "bullets": [
+        "SLO: 99.99% uptime",
+        "Error budget: 1%",
+        "RTO: 1 hour",
+        "RPO: 1 hour"
+      ],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {
+        "SLO": "99.99% uptime",
+        "Error budget": "1%",
+        "RTO": "1 hour",
+        "RPO": "1 hour"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Dashboard & runbook sketch",
+      "path": [
+        "G. Observability & SRE",
+        "Dashboard & runbook sketch"
+      ],
+      "body": "* Implement a dashboard for monitoring key metrics\n* Create a runbook for common issues and errors",
+      "bullets": [
+        "Implement a dashboard for monitoring key metrics",
+        "Create a runbook for common issues and errors"
+      ],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 1,
+      "title": "H. Testing Strategy",
+      "path": [
+        "H. Testing Strategy"
+      ],
+      "body": "",
+      "bullets": [],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 2,
+      "title": "Matrix mapping Unit / Integration / Contract / E2E / Chaos tests to components",
+      "path": [
+        "H. Testing Strategy",
+        "Matrix mapping Unit / Integration / Contract / E2E / Chaos tests to components"
+      ],
+      "body": "",
+      "bullets": [],
+      "tables": [
+        [
+          {
+            "Test Type": "Unit testing",
+            "GameComponent": "",
+            "QuestionComponent": ""
+          },
+          {
+            "Test Type": "Integration testing",
+            "GameComponent": "",
+            "QuestionComponent": ""
+          },
+          {
+            "Test Type": "Contract testing",
+            "GameComponent": "",
+            "QuestionComponent": ""
+          },
+          {
+            "Test Type": "E2E testing",
+            "GameComponent": "",
+            "QuestionComponent": ""
+          },
+          {
+            "Test Type": "Chaos testing",
+            "GameComponent": "",
+            "QuestionComponent": ""
+          }
+        ]
+      ],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 2,
+      "title": "Test data management and environment isolation strategy",
+      "path": [
+        "H. Testing Strategy",
+        "Test data management and environment isolation strategy"
+      ],
+      "body": "* Use a test data management tool like TestRail\n* Implement environment isolation using Docker and Kubernetes",
+      "bullets": [
+        "Use a test data management tool like TestRail",
+        "Implement environment isolation using Docker and Kubernetes"
+      ],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 1,
+      "title": "I. Migration, Data Conversion & Rollout Plan",
+      "path": [
+        "I. Migration, Data Conversion & Rollout Plan"
+      ],
+      "body": "",
+      "bullets": [],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 2,
+      "title": "High-level migration steps",
+      "path": [
+        "I. Migration, Data Conversion & Rollout Plan",
+        "High-level migration steps"
+      ],
+      "body": "1. Migrate game data to new database\n2. Update game logic to use new database\n3. Deploy new game component",
+      "bullets": [
+        "Migrate game data to new database",
+        "Update game logic to use new database",
+        "Deploy new game component"
+      ],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 2,
+      "title": "Data-sync strategies",
+      "path": [
+        "I. Migration, Data Conversion & Rollout Plan",
+        "Data-sync strategies"
+      ],
+      "body": "* Use a data sync tool like Apache NiFi\n* Implement data replication for high availability",
+      "bullets": [
+        "Use a data sync tool like Apache NiFi",
+        "Implement data replication for high availability"
+      ],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 2,
+      "title": "Backwards compatibility notes and migration windows for public APIs",
+      "path": [
+        "I. Migration, Data Conversion & Rollout Plan",
+        "Backwards compatibility notes and migration windows for public APIs"
+      ],
+      "body": "* Implement backwards compatibility for 1 year\n* Use a migration window of 1 month",
+      "bullets": [
+        "Implement backwards compatibility for 1 year",
+        "Use a migration window of 1 month"
+      ],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 1,
+      "title": "J. Tradeoffs & Alternatives",
+      "path": [
+        "J. Tradeoffs & Alternatives"
+      ],
+      "body": "",
+      "bullets": [],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 2,
+      "title": "For each major decision",
+      "path": [
+        "J. Tradeoffs & Alternatives",
+        "For each major decision"
+      ],
+      "body": "* Alternative 1: Use a monolithic architecture\n* Alternative 2: Use a serverless architecture\n* Why chosen: Meets ASR-1 (data durability), NFR-1 (performance), and ASR-2 (security)",
+      "bullets": [
+        "Alternative 1: Use a monolithic architecture",
+        "Alternative 2: Use a serverless architecture",
+        "Why chosen: Meets ASR-1 (data durability), NFR-1 (performance), and ASR-2 (security)"
+      ],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {
+        "Alternative 1": "Use a monolithic architecture",
+        "Alternative 2": "Use a serverless architecture",
+        "Why chosen": "Meets ASR-1 (data durability), NFR-1 (performance), and ASR-2 (security)"
+      }
+    },
+    {
+      "level": 1,
+      "title": "K. Open Questions & Assumptions",
+      "path": [
+        "K. Open Questions & Assumptions"
+      ],
+      "body": "",
+      "bullets": [],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 2,
+      "title": "Assumptions",
+      "path": [
+        "K. Open Questions & Assumptions",
+        "Assumptions"
+      ],
+      "body": "A1: The game will be played by 1000 users concurrently\nA2: The game will be played for 1 hour per session",
+      "bullets": [],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {
+        "A1": "The game will be played by 1000 users concurrently",
+        "A2": "The game will be played for 1 hour per session"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Unresolved stakeholder questions needing input",
+      "path": [
+        "K. Open Questions & Assumptions",
+        "Unresolved stakeholder questions needing input"
+      ],
+      "body": "* What is the expected user growth rate?\n* What is the expected game session length?",
+      "bullets": [
+        "What is the expected user growth rate?",
+        "What is the expected game session length?"
+      ],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {}
+    },
+    {
+      "level": 1,
+      "title": "L. Deliverables",
+      "path": [
+        "L. Deliverables"
+      ],
+      "body": "",
+      "bullets": [],
+      "tables": [],
+      "code_blocks": [
+        {
+          "language": "markdown",
+          "content": "architecture.md\nopenapi.yaml\ninternal.proto\nk8s/spacefractions-deployment.yaml\nsql/game_ddl.sql\ntraceability_matrix.csv",
+          "section": "L. Deliverables"
+        },
+        {
+          "language": "yml",
+          "content": "openapi: 3.0.0\ninfo:\n  title: Space Fractions API\n  description: API for the Space Fractions game\n  version: 1.0.0\npaths:\n  /play:\n    get:\n      summary: Play the game\n      responses:\n        200:\n          description: Game started\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  gameId:\n                    type: integer\n                    description: Game ID",
+          "section": "L. Deliverables"
+        },
+        {
+          "language": "proto",
+          "content": "syntax = \"proto3\";\npackage spacefractions;\nservice GameService {\n  rpc Play(PlayRequest) returns (PlayResponse) {}\n}\nmessage PlayRequest {\n  int32 gameId = 1;\n}\nmessage PlayResponse {\n  int32 gameId = 1;\n}",
+          "section": "L. Deliverables"
+        },
+        {
+          "language": "yml",
+          "content": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: spacefractions\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: spacefractions\n  template:\n    metadata:\n      labels:\n        app: spacefractions\n    spec:\n      containers:\n      - name: spacefractions\n        image: spacefractions:latest\n        ports:\n        - containerPort: 80",
+          "section": "L. Deliverables"
+        },
+        {
+          "language": "sql",
+          "content": "CREATE TABLE games (\n  id SERIAL PRIMARY KEY,\n  game_state JSONB NOT NULL\n);",
+          "section": "L. Deliverables"
+        },
+        {
+          "language": "csv",
+          "content": "Requirement ID,Short Text,Diagram(s),Component(s),Artifact filename(s),Rationale\nFR-1,Play game,UseCaseDiagram,GameComponent,openapi.yaml,Allows users to play the game\nNFR-1,Performance,SequenceDiagram1,GameComponent,internal.proto,Ensures the game responds quickly to user input\nASR-1,Data durability,DeploymentDiagram,QuestionComponent,sql/question_ddl.sql,Ensures that question data is persisted and recoverable",
+          "section": "L. Deliverables"
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "level": 1,
+      "title": "How to review",
+      "path": [
+        "How to review"
+      ],
+      "body": "* All FR/NFR/ASR present in traceability matrix?\n* OpenAPI + internal API contract included and valid?\n* Each major component has: responsibilities, stack options (3+), recommended stack + ASR/NFR justification, API contract, and data schema?\n* k8s snippet present and syntactically valid?\n* SQL DDLs provided for persisted entities?\n* Assumptions and open questions clearly listed?",
+      "bullets": [
+        "All FR/NFR/ASR present in traceability matrix?",
+        "OpenAPI + internal API contract included and valid?",
+        "Each major component has: responsibilities, stack options (3+), recommended stack + ASR/NFR justification, API contract, and data schema?",
+        "k8s snippet present and syntactically valid?",
+        "SQL DDLs provided for persisted entities?",
+        "Assumptions and open questions clearly listed?"
+      ],
+      "tables": [],
+      "code_blocks": [],
+      "metadata": {
+        "Each major component has": "responsibilities, stack options (3+), recommended stack + ASR/NFR justification, API contract, and data schema?"
+      }
+    }
+  ]
+}

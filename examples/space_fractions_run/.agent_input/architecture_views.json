@@ -1,0 +1,1124 @@
+{
+  "source_file": "Architecture_View.md",
+  "diagram_count": 13,
+  "views": {
+    "ScenarioView": [
+      {
+        "name": "UseCaseDiagram",
+        "view": "ScenarioView",
+        "diagram_type": "UseCase",
+        "label": "UseCase — Scenario View: Use Case Diagram",
+        "entities": {
+          "actors": [
+            {
+              "id": "EndUser",
+              "label": "End User"
+            },
+            {
+              "id": "Admin",
+              "label": "Admin"
+            }
+          ],
+          "use_cases": [
+            {
+              "id": "PlayGame",
+              "label": "Play Game"
+            },
+            {
+              "id": "ViewScore",
+              "label": "View Score"
+            },
+            {
+              "id": "UpdateQuestions",
+              "label": "Update Questions"
+            },
+            {
+              "id": "ViewHelp",
+              "label": "View Help"
+            }
+          ],
+          "relationships": [
+            {
+              "source": "EndUser",
+              "connector": "--",
+              "target": "PlayGame",
+              "label": ""
+            },
+            {
+              "source": "EndUser",
+              "connector": "--",
+              "target": "ViewScore",
+              "label": ""
+            },
+            {
+              "source": "EndUser",
+              "connector": "--",
+              "target": "ViewHelp",
+              "label": ""
+            },
+            {
+              "source": "Admin",
+              "connector": "--",
+              "target": "UpdateQuestions",
+              "label": ""
+            }
+          ]
+        },
+        "raw_plantuml": "left to right direction\nactor EndUser as \"End User\"\nactor Admin as \"Admin\"\nrectangle System {\n  usecase \"Play Game\" as (PlayGame)\n  usecase \"View Score\" as (ViewScore)\n  usecase \"Update Questions\" as (UpdateQuestions)\n  usecase \"View Help\" as (ViewHelp)\n}\nEndUser -- (PlayGame)\nEndUser -- (ViewScore)\nEndUser -- (ViewHelp)\nAdmin -- (UpdateQuestions)"
+      }
+    ],
+    "LogicView": [
+      {
+        "name": "ClassDiagram",
+        "view": "LogicView",
+        "diagram_type": "Class",
+        "label": "Class — Logic View: Class Diagram",
+        "entities": {
+          "classes": [
+            {
+              "name": "Game",
+              "fields": [
+                "- id: string",
+                "- score: int"
+              ],
+              "methods": [
+                "+ play(): void",
+                "+ viewScore(): int"
+              ]
+            },
+            {
+              "name": "Question",
+              "fields": [
+                "- id: string",
+                "- prompt: string",
+                "- options: List<string>"
+              ],
+              "methods": [
+                "+ getPrompt(): string",
+                "+ getOptions(): List<string>"
+              ]
+            },
+            {
+              "name": "User",
+              "fields": [
+                "- id: string",
+                "- username: string"
+              ],
+              "methods": [
+                "+ playGame(game: Game): void",
+                "+ viewScore(game: Game): int"
+              ]
+            },
+            {
+              "name": "Admin",
+              "fields": [
+                "- id: string",
+                "- username: string"
+              ],
+              "methods": [
+                "+ updateQuestions(questions: List<Question>): void"
+              ]
+            }
+          ],
+          "relationships": [
+            {
+              "source": "Game",
+              "connector": "--*",
+              "target": "Question",
+              "label": ""
+            },
+            {
+              "source": "User",
+              "connector": "--*",
+              "target": "Game",
+              "label": ""
+            },
+            {
+              "source": "Admin",
+              "connector": "--*",
+              "target": "Question",
+              "label": ""
+            }
+          ]
+        },
+        "raw_plantuml": "class Game {\n  - id: string\n  - score: int\n  + play(): void\n  + viewScore(): int\n}\nclass Question {\n  - id: string\n  - prompt: string\n  - options: List<string>\n  + getPrompt(): string\n  + getOptions(): List<string>\n}\nclass User {\n  - id: string\n  - username: string\n  + playGame(game: Game): void\n  + viewScore(game: Game): int\n}\nclass Admin {\n  - id: string\n  - username: string\n  + updateQuestions(questions: List<Question>): void\n}\nGame --* Question\nUser --* Game\nAdmin --* Question"
+      },
+      {
+        "name": "ObjectDiagram",
+        "view": "LogicView",
+        "diagram_type": "Object",
+        "label": "Object — Logic View: Object Diagram",
+        "entities": {
+          "participants": [
+            "game1",
+            "question1",
+            "user1",
+            "admin1"
+          ],
+          "relationships": [
+            {
+              "source": "game1",
+              "connector": "-->",
+              "target": "question1",
+              "label": ""
+            },
+            {
+              "source": "user1",
+              "connector": "-->",
+              "target": "game1",
+              "label": ""
+            },
+            {
+              "source": "admin1",
+              "connector": "-->",
+              "target": "question1",
+              "label": ""
+            }
+          ]
+        },
+        "raw_plantuml": "participant game1\nparticipant question1\nparticipant user1\nparticipant admin1\ngame1 --> question1\nuser1 --> game1\nadmin1 --> question1"
+      },
+      {
+        "name": "StateDiagram",
+        "view": "LogicView",
+        "diagram_type": "State",
+        "label": "State — Logic View: State Diagram",
+        "entities": {
+          "states": [
+            "Playing",
+            "Paused",
+            "GameOver"
+          ],
+          "relationships": [
+            {
+              "source": "[*]",
+              "connector": "-->",
+              "target": "Playing",
+              "label": ""
+            }
+          ],
+          "messages": [
+            {
+              "from": "Playing",
+              "to": "Paused",
+              "message": "pause()"
+            },
+            {
+              "from": "Paused",
+              "to": "Playing",
+              "message": "resume()"
+            },
+            {
+              "from": "Playing",
+              "to": "GameOver",
+              "message": "gameOver()"
+            }
+          ]
+        },
+        "raw_plantuml": "state Playing\nstate Paused\nstate GameOver\n[*] --> Playing\nPlaying --> Paused : pause()\nPaused --> Playing : resume()\nPlaying --> GameOver : gameOver()"
+      }
+    ],
+    "ProcessView": [
+      {
+        "name": "ActivityDiagram",
+        "view": "ProcessView",
+        "diagram_type": "Activity",
+        "label": "Activity — Process View: Activity Diagram",
+        "entities": {},
+        "raw_plantuml": "start\n:play game;\nif (game over?) then (yes)\n  :game over;\nelse (no)\n  :continue playing;\nendif\n:calculate score;\n:display score;\nstop"
+      },
+      {
+        "name": "SequenceDiagram1",
+        "view": "ProcessView",
+        "diagram_type": "Sequence",
+        "label": "Sequence — Process View: Sequence Diagram",
+        "entities": {
+          "participants": [
+            "User",
+            "Game",
+            "Question"
+          ],
+          "messages": [
+            {
+              "from": "User",
+              "to": "Game",
+              "message": "play()"
+            },
+            {
+              "from": "Game",
+              "to": "Question",
+              "message": "getPrompt()"
+            },
+            {
+              "from": "Question",
+              "to": "Game",
+              "message": "return prompt"
+            },
+            {
+              "from": "Game",
+              "to": "User",
+              "message": "display prompt"
+            },
+            {
+              "from": "User",
+              "to": "Game",
+              "message": "submit answer"
+            },
+            {
+              "from": "Game",
+              "to": "Question",
+              "message": "check answer"
+            },
+            {
+              "from": "Question",
+              "to": "Game",
+              "message": "return result"
+            },
+            {
+              "from": "Game",
+              "to": "User",
+              "message": "display result"
+            }
+          ]
+        },
+        "raw_plantuml": "participant User\nparticipant Game\nparticipant Question\nUser->>Game: play()\nGame->>Question: getPrompt()\nQuestion->>Game: return prompt\nGame->>User: display prompt\nUser->>Game: submit answer\nGame->>Question: check answer\nQuestion->>Game: return result\nGame->>User: display result"
+      },
+      {
+        "name": "SequenceDiagram2",
+        "view": "ProcessView",
+        "diagram_type": "Sequence",
+        "label": "Sequence — Process View: Sequence Diagram",
+        "entities": {
+          "participants": [
+            "Admin",
+            "Question"
+          ],
+          "messages": [
+            {
+              "from": "Admin",
+              "to": "Question",
+              "message": "update()"
+            },
+            {
+              "from": "Question",
+              "to": "Admin",
+              "message": "return success"
+            }
+          ]
+        },
+        "raw_plantuml": "participant Admin\nparticipant Question\nAdmin->>Question: update()\nQuestion->>Admin: return success"
+      },
+      {
+        "name": "CollaborationDiagram1",
+        "view": "ProcessView",
+        "diagram_type": "Collaboration",
+        "label": "Collaboration — Process View: Collaboration Diagram",
+        "entities": {
+          "participants": [
+            "User",
+            "Game",
+            "Question"
+          ],
+          "messages": [
+            {
+              "from": "User",
+              "to": "Game",
+              "message": "play()"
+            },
+            {
+              "from": "Game",
+              "to": "Question",
+              "message": "getPrompt()"
+            },
+            {
+              "from": "Question",
+              "to": "Game",
+              "message": "return prompt"
+            },
+            {
+              "from": "Game",
+              "to": "User",
+              "message": "display prompt"
+            },
+            {
+              "from": "User",
+              "to": "Game",
+              "message": "submit answer"
+            },
+            {
+              "from": "Game",
+              "to": "Question",
+              "message": "check answer"
+            },
+            {
+              "from": "Question",
+              "to": "Game",
+              "message": "return result"
+            },
+            {
+              "from": "Game",
+              "to": "User",
+              "message": "display result"
+            }
+          ]
+        },
+        "raw_plantuml": "participant User\nparticipant Game\nparticipant Question\nUser->>Game: play()\nGame->>Question: getPrompt()\nQuestion->>Game: return prompt\nGame->>User: display prompt\nUser->>Game: submit answer\nGame->>Question: check answer\nQuestion->>Game: return result\nGame->>User: display result\nnote right of Game: Scenario: Play Game"
+      },
+      {
+        "name": "CollaborationDiagram2",
+        "view": "ProcessView",
+        "diagram_type": "Collaboration",
+        "label": "Collaboration — Process View: Collaboration Diagram",
+        "entities": {
+          "participants": [
+            "Admin",
+            "Question"
+          ],
+          "messages": [
+            {
+              "from": "Admin",
+              "to": "Question",
+              "message": "update()"
+            },
+            {
+              "from": "Question",
+              "to": "Admin",
+              "message": "return success"
+            }
+          ]
+        },
+        "raw_plantuml": "participant Admin\nparticipant Question\nAdmin->>Question: update()\nQuestion->>Admin: return success\nnote right of Question: Scenario: Update Questions"
+      }
+    ],
+    "DevelopmentView": [
+      {
+        "name": "PackageDiagram",
+        "view": "DevelopmentView",
+        "diagram_type": "Package",
+        "label": "Package — Development View: Package Diagram",
+        "entities": {
+          "classes": [
+            {
+              "name": "Game",
+              "fields": [],
+              "methods": []
+            },
+            {
+              "name": "Question",
+              "fields": [],
+              "methods": []
+            },
+            {
+              "name": "User",
+              "fields": [],
+              "methods": []
+            },
+            {
+              "name": "Admin",
+              "fields": [],
+              "methods": []
+            }
+          ],
+          "packages": [
+            {
+              "name": "Game",
+              "classes": [
+                "Game",
+                "Question"
+              ]
+            },
+            {
+              "name": "User",
+              "classes": [
+                "User"
+              ]
+            },
+            {
+              "name": "Admin",
+              "classes": [
+                "Admin"
+              ]
+            }
+          ],
+          "relationships": [
+            {
+              "source": "Game",
+              "connector": "--",
+              "target": "User",
+              "label": ""
+            },
+            {
+              "source": "Game",
+              "connector": "--",
+              "target": "Admin",
+              "label": ""
+            }
+          ]
+        },
+        "raw_plantuml": "package Game {\n  class Game\n  class Question\n}\npackage User {\n  class User\n}\npackage Admin {\n  class Admin\n}\nGame -- User\nGame -- Admin"
+      },
+      {
+        "name": "ComponentDiagram",
+        "view": "DevelopmentView",
+        "diagram_type": "Component",
+        "label": "Component — Development View: Component Diagram",
+        "entities": {
+          "artifacts": [
+            "GameComponent",
+            "QuestionComponent",
+            "UserComponent",
+            "AdminComponent"
+          ],
+          "relationships": [
+            {
+              "source": "GameComponent",
+              "connector": "--",
+              "target": "QuestionComponent",
+              "label": ""
+            },
+            {
+              "source": "GameComponent",
+              "connector": "--",
+              "target": "UserComponent",
+              "label": ""
+            },
+            {
+              "source": "GameComponent",
+              "connector": "--",
+              "target": "AdminComponent",
+              "label": ""
+            }
+          ]
+        },
+        "raw_plantuml": "artifact GameComponent\nartifact QuestionComponent\nartifact UserComponent\nartifact AdminComponent\nGameComponent -- QuestionComponent\nGameComponent -- UserComponent\nGameComponent -- AdminComponent"
+      }
+    ],
+    "PhysicalView": [
+      {
+        "name": "DeploymentDiagram",
+        "view": "PhysicalView",
+        "diagram_type": "Deployment",
+        "label": "Deployment — Physical View: Deployment Diagram",
+        "entities": {
+          "nodes": [
+            "GameServer",
+            "QuestionServer",
+            "UserClient",
+            "AdminClient"
+          ],
+          "relationships": [
+            {
+              "source": "GameServer",
+              "connector": "--",
+              "target": "QuestionServer",
+              "label": ""
+            },
+            {
+              "source": "GameServer",
+              "connector": "--",
+              "target": "UserClient",
+              "label": ""
+            },
+            {
+              "source": "GameServer",
+              "connector": "--",
+              "target": "AdminClient",
+              "label": ""
+            }
+          ]
+        },
+        "raw_plantuml": "node GameServer\nnode QuestionServer\nnode UserClient\nnode AdminClient\nGameServer -- QuestionServer\nGameServer -- UserClient\nGameServer -- AdminClient"
+      },
+      {
+        "name": "ContainerDiagram",
+        "view": "PhysicalView",
+        "diagram_type": "Container",
+        "label": "Container — Physical View: Container Diagram",
+        "entities": {
+          "artifacts": [
+            "GameContainer",
+            "QuestionContainer",
+            "UserContainer",
+            "AdminContainer"
+          ],
+          "relationships": [
+            {
+              "source": "GameContainer",
+              "connector": "--",
+              "target": "QuestionContainer",
+              "label": ""
+            },
+            {
+              "source": "GameContainer",
+              "connector": "--",
+              "target": "UserContainer",
+              "label": ""
+            },
+            {
+              "source": "GameContainer",
+              "connector": "--",
+              "target": "AdminContainer",
+              "label": ""
+            }
+          ]
+        },
+        "raw_plantuml": "artifact GameContainer\nartifact QuestionContainer\nartifact UserContainer\nartifact AdminContainer\nGameContainer -- QuestionContainer\nGameContainer -- UserContainer\nGameContainer -- AdminContainer"
+      }
+    ]
+  },
+  "diagrams": [
+    {
+      "name": "UseCaseDiagram",
+      "view": "ScenarioView",
+      "diagram_type": "UseCase",
+      "label": "UseCase — Scenario View: Use Case Diagram",
+      "entities": {
+        "actors": [
+          {
+            "id": "EndUser",
+            "label": "End User"
+          },
+          {
+            "id": "Admin",
+            "label": "Admin"
+          }
+        ],
+        "use_cases": [
+          {
+            "id": "PlayGame",
+            "label": "Play Game"
+          },
+          {
+            "id": "ViewScore",
+            "label": "View Score"
+          },
+          {
+            "id": "UpdateQuestions",
+            "label": "Update Questions"
+          },
+          {
+            "id": "ViewHelp",
+            "label": "View Help"
+          }
+        ],
+        "relationships": [
+          {
+            "source": "EndUser",
+            "connector": "--",
+            "target": "PlayGame",
+            "label": ""
+          },
+          {
+            "source": "EndUser",
+            "connector": "--",
+            "target": "ViewScore",
+            "label": ""
+          },
+          {
+            "source": "EndUser",
+            "connector": "--",
+            "target": "ViewHelp",
+            "label": ""
+          },
+          {
+            "source": "Admin",
+            "connector": "--",
+            "target": "UpdateQuestions",
+            "label": ""
+          }
+        ]
+      },
+      "raw_plantuml": "left to right direction\nactor EndUser as \"End User\"\nactor Admin as \"Admin\"\nrectangle System {\n  usecase \"Play Game\" as (PlayGame)\n  usecase \"View Score\" as (ViewScore)\n  usecase \"Update Questions\" as (UpdateQuestions)\n  usecase \"View Help\" as (ViewHelp)\n}\nEndUser -- (PlayGame)\nEndUser -- (ViewScore)\nEndUser -- (ViewHelp)\nAdmin -- (UpdateQuestions)"
+    },
+    {
+      "name": "ClassDiagram",
+      "view": "LogicView",
+      "diagram_type": "Class",
+      "label": "Class — Logic View: Class Diagram",
+      "entities": {
+        "classes": [
+          {
+            "name": "Game",
+            "fields": [
+              "- id: string",
+              "- score: int"
+            ],
+            "methods": [
+              "+ play(): void",
+              "+ viewScore(): int"
+            ]
+          },
+          {
+            "name": "Question",
+            "fields": [
+              "- id: string",
+              "- prompt: string",
+              "- options: List<string>"
+            ],
+            "methods": [
+              "+ getPrompt(): string",
+              "+ getOptions(): List<string>"
+            ]
+          },
+          {
+            "name": "User",
+            "fields": [
+              "- id: string",
+              "- username: string"
+            ],
+            "methods": [
+              "+ playGame(game: Game): void",
+              "+ viewScore(game: Game): int"
+            ]
+          },
+          {
+            "name": "Admin",
+            "fields": [
+              "- id: string",
+              "- username: string"
+            ],
+            "methods": [
+              "+ updateQuestions(questions: List<Question>): void"
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "source": "Game",
+            "connector": "--*",
+            "target": "Question",
+            "label": ""
+          },
+          {
+            "source": "User",
+            "connector": "--*",
+            "target": "Game",
+            "label": ""
+          },
+          {
+            "source": "Admin",
+            "connector": "--*",
+            "target": "Question",
+            "label": ""
+          }
+        ]
+      },
+      "raw_plantuml": "class Game {\n  - id: string\n  - score: int\n  + play(): void\n  + viewScore(): int\n}\nclass Question {\n  - id: string\n  - prompt: string\n  - options: List<string>\n  + getPrompt(): string\n  + getOptions(): List<string>\n}\nclass User {\n  - id: string\n  - username: string\n  + playGame(game: Game): void\n  + viewScore(game: Game): int\n}\nclass Admin {\n  - id: string\n  - username: string\n  + updateQuestions(questions: List<Question>): void\n}\nGame --* Question\nUser --* Game\nAdmin --* Question"
+    },
+    {
+      "name": "ObjectDiagram",
+      "view": "LogicView",
+      "diagram_type": "Object",
+      "label": "Object — Logic View: Object Diagram",
+      "entities": {
+        "participants": [
+          "game1",
+          "question1",
+          "user1",
+          "admin1"
+        ],
+        "relationships": [
+          {
+            "source": "game1",
+            "connector": "-->",
+            "target": "question1",
+            "label": ""
+          },
+          {
+            "source": "user1",
+            "connector": "-->",
+            "target": "game1",
+            "label": ""
+          },
+          {
+            "source": "admin1",
+            "connector": "-->",
+            "target": "question1",
+            "label": ""
+          }
+        ]
+      },
+      "raw_plantuml": "participant game1\nparticipant question1\nparticipant user1\nparticipant admin1\ngame1 --> question1\nuser1 --> game1\nadmin1 --> question1"
+    },
+    {
+      "name": "StateDiagram",
+      "view": "LogicView",
+      "diagram_type": "State",
+      "label": "State — Logic View: State Diagram",
+      "entities": {
+        "states": [
+          "Playing",
+          "Paused",
+          "GameOver"
+        ],
+        "relationships": [
+          {
+            "source": "[*]",
+            "connector": "-->",
+            "target": "Playing",
+            "label": ""
+          }
+        ],
+        "messages": [
+          {
+            "from": "Playing",
+            "to": "Paused",
+            "message": "pause()"
+          },
+          {
+            "from": "Paused",
+            "to": "Playing",
+            "message": "resume()"
+          },
+          {
+            "from": "Playing",
+            "to": "GameOver",
+            "message": "gameOver()"
+          }
+        ]
+      },
+      "raw_plantuml": "state Playing\nstate Paused\nstate GameOver\n[*] --> Playing\nPlaying --> Paused : pause()\nPaused --> Playing : resume()\nPlaying --> GameOver : gameOver()"
+    },
+    {
+      "name": "ActivityDiagram",
+      "view": "ProcessView",
+      "diagram_type": "Activity",
+      "label": "Activity — Process View: Activity Diagram",
+      "entities": {},
+      "raw_plantuml": "start\n:play game;\nif (game over?) then (yes)\n  :game over;\nelse (no)\n  :continue playing;\nendif\n:calculate score;\n:display score;\nstop"
+    },
+    {
+      "name": "SequenceDiagram1",
+      "view": "ProcessView",
+      "diagram_type": "Sequence",
+      "label": "Sequence — Process View: Sequence Diagram",
+      "entities": {
+        "participants": [
+          "User",
+          "Game",
+          "Question"
+        ],
+        "messages": [
+          {
+            "from": "User",
+            "to": "Game",
+            "message": "play()"
+          },
+          {
+            "from": "Game",
+            "to": "Question",
+            "message": "getPrompt()"
+          },
+          {
+            "from": "Question",
+            "to": "Game",
+            "message": "return prompt"
+          },
+          {
+            "from": "Game",
+            "to": "User",
+            "message": "display prompt"
+          },
+          {
+            "from": "User",
+            "to": "Game",
+            "message": "submit answer"
+          },
+          {
+            "from": "Game",
+            "to": "Question",
+            "message": "check answer"
+          },
+          {
+            "from": "Question",
+            "to": "Game",
+            "message": "return result"
+          },
+          {
+            "from": "Game",
+            "to": "User",
+            "message": "display result"
+          }
+        ]
+      },
+      "raw_plantuml": "participant User\nparticipant Game\nparticipant Question\nUser->>Game: play()\nGame->>Question: getPrompt()\nQuestion->>Game: return prompt\nGame->>User: display prompt\nUser->>Game: submit answer\nGame->>Question: check answer\nQuestion->>Game: return result\nGame->>User: display result"
+    },
+    {
+      "name": "SequenceDiagram2",
+      "view": "ProcessView",
+      "diagram_type": "Sequence",
+      "label": "Sequence — Process View: Sequence Diagram",
+      "entities": {
+        "participants": [
+          "Admin",
+          "Question"
+        ],
+        "messages": [
+          {
+            "from": "Admin",
+            "to": "Question",
+            "message": "update()"
+          },
+          {
+            "from": "Question",
+            "to": "Admin",
+            "message": "return success"
+          }
+        ]
+      },
+      "raw_plantuml": "participant Admin\nparticipant Question\nAdmin->>Question: update()\nQuestion->>Admin: return success"
+    },
+    {
+      "name": "CollaborationDiagram1",
+      "view": "ProcessView",
+      "diagram_type": "Collaboration",
+      "label": "Collaboration — Process View: Collaboration Diagram",
+      "entities": {
+        "participants": [
+          "User",
+          "Game",
+          "Question"
+        ],
+        "messages": [
+          {
+            "from": "User",
+            "to": "Game",
+            "message": "play()"
+          },
+          {
+            "from": "Game",
+            "to": "Question",
+            "message": "getPrompt()"
+          },
+          {
+            "from": "Question",
+            "to": "Game",
+            "message": "return prompt"
+          },
+          {
+            "from": "Game",
+            "to": "User",
+            "message": "display prompt"
+          },
+          {
+            "from": "User",
+            "to": "Game",
+            "message": "submit answer"
+          },
+          {
+            "from": "Game",
+            "to": "Question",
+            "message": "check answer"
+          },
+          {
+            "from": "Question",
+            "to": "Game",
+            "message": "return result"
+          },
+          {
+            "from": "Game",
+            "to": "User",
+            "message": "display result"
+          }
+        ]
+      },
+      "raw_plantuml": "participant User\nparticipant Game\nparticipant Question\nUser->>Game: play()\nGame->>Question: getPrompt()\nQuestion->>Game: return prompt\nGame->>User: display prompt\nUser->>Game: submit answer\nGame->>Question: check answer\nQuestion->>Game: return result\nGame->>User: display result\nnote right of Game: Scenario: Play Game"
+    },
+    {
+      "name": "CollaborationDiagram2",
+      "view": "ProcessView",
+      "diagram_type": "Collaboration",
+      "label": "Collaboration — Process View: Collaboration Diagram",
+      "entities": {
+        "participants": [
+          "Admin",
+          "Question"
+        ],
+        "messages": [
+          {
+            "from": "Admin",
+            "to": "Question",
+            "message": "update()"
+          },
+          {
+            "from": "Question",
+            "to": "Admin",
+            "message": "return success"
+          }
+        ]
+      },
+      "raw_plantuml": "participant Admin\nparticipant Question\nAdmin->>Question: update()\nQuestion->>Admin: return success\nnote right of Question: Scenario: Update Questions"
+    },
+    {
+      "name": "PackageDiagram",
+      "view": "DevelopmentView",
+      "diagram_type": "Package",
+      "label": "Package — Development View: Package Diagram",
+      "entities": {
+        "classes": [
+          {
+            "name": "Game",
+            "fields": [],
+            "methods": []
+          },
+          {
+            "name": "Question",
+            "fields": [],
+            "methods": []
+          },
+          {
+            "name": "User",
+            "fields": [],
+            "methods": []
+          },
+          {
+            "name": "Admin",
+            "fields": [],
+            "methods": []
+          }
+        ],
+        "packages": [
+          {
+            "name": "Game",
+            "classes": [
+              "Game",
+              "Question"
+            ]
+          },
+          {
+            "name": "User",
+            "classes": [
+              "User"
+            ]
+          },
+          {
+            "name": "Admin",
+            "classes": [
+              "Admin"
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "source": "Game",
+            "connector": "--",
+            "target": "User",
+            "label": ""
+          },
+          {
+            "source": "Game",
+            "connector": "--",
+            "target": "Admin",
+            "label": ""
+          }
+        ]
+      },
+      "raw_plantuml": "package Game {\n  class Game\n  class Question\n}\npackage User {\n  class User\n}\npackage Admin {\n  class Admin\n}\nGame -- User\nGame -- Admin"
+    },
+    {
+      "name": "ComponentDiagram",
+      "view": "DevelopmentView",
+      "diagram_type": "Component",
+      "label": "Component — Development View: Component Diagram",
+      "entities": {
+        "artifacts": [
+          "GameComponent",
+          "QuestionComponent",
+          "UserComponent",
+          "AdminComponent"
+        ],
+        "relationships": [
+          {
+            "source": "GameComponent",
+            "connector": "--",
+            "target": "QuestionComponent",
+            "label": ""
+          },
+          {
+            "source": "GameComponent",
+            "connector": "--",
+            "target": "UserComponent",
+            "label": ""
+          },
+          {
+            "source": "GameComponent",
+            "connector": "--",
+            "target": "AdminComponent",
+            "label": ""
+          }
+        ]
+      },
+      "raw_plantuml": "artifact GameComponent\nartifact QuestionComponent\nartifact UserComponent\nartifact AdminComponent\nGameComponent -- QuestionComponent\nGameComponent -- UserComponent\nGameComponent -- AdminComponent"
+    },
+    {
+      "name": "DeploymentDiagram",
+      "view": "PhysicalView",
+      "diagram_type": "Deployment",
+      "label": "Deployment — Physical View: Deployment Diagram",
+      "entities": {
+        "nodes": [
+          "GameServer",
+          "QuestionServer",
+          "UserClient",
+          "AdminClient"
+        ],
+        "relationships": [
+          {
+            "source": "GameServer",
+            "connector": "--",
+            "target": "QuestionServer",
+            "label": ""
+          },
+          {
+            "source": "GameServer",
+            "connector": "--",
+            "target": "UserClient",
+            "label": ""
+          },
+          {
+            "source": "GameServer",
+            "connector": "--",
+            "target": "AdminClient",
+            "label": ""
+          }
+        ]
+      },
+      "raw_plantuml": "node GameServer\nnode QuestionServer\nnode UserClient\nnode AdminClient\nGameServer -- QuestionServer\nGameServer -- UserClient\nGameServer -- AdminClient"
+    },
+    {
+      "name": "ContainerDiagram",
+      "view": "PhysicalView",
+      "diagram_type": "Container",
+      "label": "Container — Physical View: Container Diagram",
+      "entities": {
+        "artifacts": [
+          "GameContainer",
+          "QuestionContainer",
+          "UserContainer",
+          "AdminContainer"
+        ],
+        "relationships": [
+          {
+            "source": "GameContainer",
+            "connector": "--",
+            "target": "QuestionContainer",
+            "label": ""
+          },
+          {
+            "source": "GameContainer",
+            "connector": "--",
+            "target": "UserContainer",
+            "label": ""
+          },
+          {
+            "source": "GameContainer",
+            "connector": "--",
+            "target": "AdminContainer",
+            "label": ""
+          }
+        ]
+      },
+      "raw_plantuml": "artifact GameContainer\nartifact QuestionContainer\nartifact UserContainer\nartifact AdminContainer\nGameContainer -- QuestionContainer\nGameContainer -- UserContainer\nGameContainer -- AdminContainer"
+    }
+  ]
+}

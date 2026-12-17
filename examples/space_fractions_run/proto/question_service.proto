@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package spacefractions.questions;
+
+// Internal RPC contract for the QuestionComponent.
+service QuestionService {
+  rpc GetPrompt(GetPromptRequest) returns (GetPromptResponse) {}
+  rpc CheckAnswer(CheckAnswerRequest) returns (CheckAnswerResponse) {}
+  rpc ListQuestions(ListQuestionsRequest) returns (ListQuestionsResponse) {}
+  rpc UpsertQuestions(UpsertQuestionsRequest) returns (UpsertQuestionsResponse) {}
+}
+
+message GetPromptRequest {
+  string questionId = 1;
+}
+
+message GetPromptResponse {
+  string questionId = 1;
+  string prompt = 2;
+  repeated string options = 3;
+}
+
+message CheckAnswerRequest {
+  string questionId = 1;
+  string answer = 2;
+}
+
+message CheckAnswerResponse {
+  bool correct = 1;
+  string correctAnswer = 2;
+  string explanation = 3;
+}
+
+message QuestionMessage {
+  string id = 1;
+  string prompt = 2;
+  repeated string options = 3;
+  int32 correctAnswerIndex = 4;
+  string explanation = 5;
+}
+
+message ListQuestionsRequest {}
+
+message ListQuestionsResponse {
+  repeated QuestionMessage questions = 1;
+}
+
+message UpsertQuestionsRequest {
+  repeated QuestionMessage questions = 1;
+}
+
+message UpsertQuestionsResponse {
+  int32 updated = 1;
+  repeated string questionIds = 2;
+}

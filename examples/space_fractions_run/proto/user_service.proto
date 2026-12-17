@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package spacefractions.users;
+
+// Internal RPC contract for the UserComponent (authentication and authorization).
+service UserService {
+  rpc Register(RegisterRequest) returns (UserResponse) {}
+  rpc Login(LoginRequest) returns (UserResponse) {}
+  rpc Authenticate(AuthenticateRequest) returns (AuthenticateResponse) {}
+}
+
+message RegisterRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message LoginRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message AuthenticateRequest {
+  string token = 1;
+}
+
+message UserMessage {
+  string id = 1;
+  string username = 2;
+  string role = 3;
+}
+
+message UserResponse {
+  UserMessage user = 1;
+  string token = 2;
+}
+
+message AuthenticateResponse {
+  UserMessage user = 1;
+}
