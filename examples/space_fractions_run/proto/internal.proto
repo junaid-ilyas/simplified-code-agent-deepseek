@@ -2,15 +2,23 @@ syntax = "proto3";
 
 package spacefractions;
 
-// Internal RPC contract for the GameComponent.
-// Copied and extended from the architecture documentation
-// (D. Detailed Technical Design > GameComponent > Interface design > Internal contracts).
+// Internal RPC contracts for the Space Fractions microservices.
+// GameService matches the GameComponent internal contract from the
+// Detailed Technical Design section.
+
 service GameService {
   rpc Play(PlayRequest) returns (PlayResponse) {}
-  rpc GetGame(GetGameRequest) returns (GetGameResponse) {}
-  rpc PauseGame(PauseGameRequest) returns (GameStateResponse) {}
-  rpc ResumeGame(ResumeGameRequest) returns (GameStateResponse) {}
-  rpc CompleteGame(CompleteGameRequest) returns (ScoreResponse) {}
+  rpc SubmitAnswer(SubmitAnswerRequest) returns (SubmitAnswerResponse) {}
+}
+
+service QuestionService {
+  rpc GetPrompt(GetPromptRequest) returns (GetPromptResponse) {}
+  rpc CheckAnswer(CheckAnswerRequest) returns (CheckAnswerResponse) {}
+  rpc UpdateQuestion(UpdateQuestionRequest) returns (UpdateQuestionResponse) {}
+}
+
+service UserService {
+  rpc Authenticate(AuthenticateRequest) returns (AuthenticateResponse) {}
 }
 
 message PlayRequest {
@@ -19,42 +27,56 @@ message PlayRequest {
 
 message PlayResponse {
   int32 gameId = 1;
-  string state = 2;
-  int32 score = 3;
-  string prompt = 4;
-  int32 totalQuestions = 5;
+  string status = 2;
 }
 
-message GetGameRequest {
-  string gameId = 1;
+message SubmitAnswerRequest {
+  int32 gameId = 1;
+  int32 answerIndex = 2;
 }
 
-message GetGameResponse {
-  string gameId = 1;
-  string state = 2;
-  int32 score = 3;
+message SubmitAnswerResponse {
+  bool correct = 1;
+  int32 score = 2;
+  bool finished = 3;
 }
 
-message PauseGameRequest {
-  string gameId = 1;
+message GetPromptRequest {
+  string questionId = 1;
 }
 
-message ResumeGameRequest {
-  string gameId = 1;
+message GetPromptResponse {
+  string prompt = 1;
+  repeated string options = 2;
 }
 
-message CompleteGameRequest {
-  string gameId = 1;
+message CheckAnswerRequest {
+  string questionId = 1;
+  int32 answerIndex = 2;
 }
 
-message GameStateResponse {
-  string gameId = 1;
-  string state = 2;
+message CheckAnswerResponse {
+  bool correct = 1;
 }
 
-message ScoreResponse {
-  string gameId = 1;
-  string state = 2;
-  int32 score = 3;
-  int32 totalQuestions = 4;
+message UpdateQuestionRequest {
+  string questionId = 1;
+  string prompt = 2;
+  repeated string options = 3;
+  int32 correctIndex = 4;
+}
+
+message UpdateQuestionResponse {
+  bool success = 1;
+}
+
+message AuthenticateRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message AuthenticateResponse {
+  string userId = 1;
+  string username = 2;
+  string role = 3;
 }

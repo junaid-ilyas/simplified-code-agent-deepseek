@@ -1,43 +1,19 @@
 services:
   app:
     build: .
-    ports:
-      - "3000:80"
+    image: spacefractions:latest
     environment:
-      PORT: "80"
-      NODE_ENV: production
-      PERSISTENCE: postgres
-      DATABASE_URL: postgresql://spacefractions:spacefractions@postgres:5432/spacefractions
-      CACHE_PROVIDER: memory
-      BROKER_PROVIDER: memory
-      AUTH_SECRET: local-dev-secret-change-me
-      LOG_LEVEL: info
-    depends_on:
-      postgres:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://localhost:80/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-
-  postgres:
-    image: postgres:14
-    environment:
-      POSTGRES_DB: spacefractions
-      POSTGRES_USER: spacefractions
-      POSTGRES_PASSWORD: spacefractions
-    ports:
-      - "5432:5432"
+      - DISPLAY=${DISPLAY:-:0}
     volumes:
-      - postgres-data:/var/lib/postgresql/data
-      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U spacefractions -d spacefractions"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
+      # Allow the containerized GUI to reach the host X server (Linux only).
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+      - spacefractions-data:/app/data
+    command: ["python", "src/main.py"]
+
+  test:
+    build: .
+    image: spacefractions:latest
+    command: ["python", "-m", "pytest", "tests/", "-v"]
 
 volumes:
-  postgres-data:
+  spacefractions-data:

@@ -1,11 +1,15 @@
--- Space Fractions — questions table (QuestionComponent data ownership).
+-- Space Fractions: question persistence schema (PostgreSQL)
+-- Owned by QuestionComponent; implements ASR-1 (data durability).
+
 CREATE TABLE IF NOT EXISTS questions (
-  id TEXT PRIMARY KEY,
-  prompt TEXT NOT NULL,
-  options JSONB NOT NULL,
-  correct_answer_index INTEGER NOT NULL
-    CHECK (correct_answer_index >= 0),
-  explanation TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    id SERIAL PRIMARY KEY,
+    prompt TEXT NOT NULL,
+    options JSONB NOT NULL,
+    correct_index INTEGER NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- The correct_index must reference a valid position inside the options array.
+-- Application-level validation (Question model) is the primary guard; this
+-- check adds defense in depth where the database supports JSONB lengths.

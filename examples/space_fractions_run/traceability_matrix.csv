@@ -1,8 +1,8 @@
-Requirement ID,Short Text,Diagram(s),Component(s),Artifact filename(s),Rationale,Implementing file(s)
-FR-1,Play game,UseCaseDiagram,GameComponent,openapi.yaml,Allows users to play the game,src/components/game/game.service.js;src/components/game/game.routes.js
-FR-2,View score,UseCaseDiagram,GameComponent,openapi.yaml,Allows users to view their score,src/components/game/game.service.js;src/components/game/game.routes.js
-FR-3,View help,UseCaseDiagram,GameComponent,openapi.yaml,Allows users to view game help,src/components/game/game.routes.js
-FR-4,Update questions,UseCaseDiagram;SequenceDiagram2,AdminComponent;QuestionComponent,openapi.yaml,Allows admins to manage questions,src/components/admin/admin.routes.js;src/components/question/question.service.js
-NFR-1,Performance,SequenceDiagram1,GameComponent,internal.proto,Ensures the game responds quickly to user input,src/infrastructure/cache/InMemoryCache.js;src/infrastructure/cache/RedisCache.js;src/infrastructure/metrics.js
-ASR-1,Data durability,DeploymentDiagram,QuestionComponent,sql/question_ddl.sql,Ensures that question data is persisted and recoverable,sql/question_ddl.sql;src/persistence/postgres/PostgresQuestionRepository.js
-ASR-2,Security,DeploymentDiagram,UserComponent,openapi.yaml,Ensures secure authentication and authorization,src/components/user/auth.middleware.js;src/infrastructure/security/password.js;src/infrastructure/security/token-service.js
+Requirement ID,Short Text,Diagram(s),Component(s),Artifact filename(s),Rationale
+FR-1,Play game,UseCaseDiagram,GameComponent,openapi.yaml,Allows users to play the game
+FR-2,View score,UseCaseDiagram,GameComponent,openapi.yaml,Allows users to view their score
+FR-3,Update questions,UseCaseDiagram;SequenceDiagram2,AdminComponent,sql/question_ddl.sql,Allows admins to manage question content
+FR-4,View help,UseCaseDiagram,UserComponent,openapi.yaml,Provides gameplay instructions
+NFR-1,Performance,SequenceDiagram1,GameComponent,internal.proto,Ensures the game responds quickly to user input
+ASR-1,Data durability,DeploymentDiagram,QuestionComponent,sql/question_ddl.sql,Ensures that question data is persisted and recoverable
+ASR-2,Security,F. Security Design,UserComponent,proto/internal.proto,Secure authentication and authorization

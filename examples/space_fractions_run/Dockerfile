@@ -1,21 +1,20 @@
-FROM node:18-alpine
+# Space Fractions — desktop application image.
+FROM python:3.11-slim
 
 WORKDIR /app
 
-ENV NODE_ENV=production
+# Tkinter is required for the desktop GUI.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends tk \
+    && rm -rf /var/lib/apt/lists/*
 
-COPY package*.json ./
-RUN npm install --omit=dev && npm cache clean --force
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
 
-COPY src ./src
+COPY . .
 
-ENV PORT=80 \
-    PERSISTENCE=memory \
-    CACHE_PROVIDER=memory \
-    BROKER_PROVIDER=memory
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONPATH=/app/src
 
-EXPOSE 80
-
-USER node
-
-CMD ["node", "src/server.js"]
+# Default to the desktop app; use `docker run ... pytest` for the test suite.
+CMD ["python", "src/main.py"]

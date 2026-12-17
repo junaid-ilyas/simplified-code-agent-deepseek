@@ -1,70 +1,62 @@
-# AGENT.md — Space Fractions Project Memory
-
-This file is the project memory for future agent sessions. It records the
-chosen stack, layout, conventions, and the exact commands to install, run, and
-test the project.
+# AGENT.md — Project Memory for Space Fractions
 
 ## Stack
 
-- Runtime: Node.js 18+ (developed/verified on Node.js 22)
-- Web framework: Express 4
-- Language: JavaScript (CommonJS, `'use strict'`)
-- Persistence: PostgreSQL 14 (`pg` pool, lazy loaded) with in-memory
-  repositories for local runs and tests
-- Cache: Redis 6 behind a `Cache` interface; in-memory implementation is the
-  default
-- Messaging: RabbitMQ 3 behind a `Broker` interface; in-memory implementation
-  is the default
-- Auth: OAuth2-style bearer tokens (zero-dependency HMAC-SHA256 JWT-like
-  tokens) + PBKDF2-SHA256 password hashing
-- Observability: lightweight Prometheus text metrics at `/metrics`
-- Tests: Node built-in `node:test` + `node:assert/strict`
-- Containers: Dockerfile + docker-compose (app + postgres)
-- Orchestration: Kubernetes manifests in `k8s/`
+- **Application type:** standalone Python 3 desktop app with a polished Tkinter GUI
+  (`python src/main.py`). No web server is required to play.
+- **Runtime dependencies:** Python standard library only (`tkinter`, `sqlite3`,
+  `hashlib`, `json`, `uuid`, `datetime`, `threading`).
+- **Test dependency:** `pytest>=7.4`.
+- **Persistence:** SQLite via `src/storage/repository.py` (schema mirrors
+  `sql/game_ddl.sql` and `sql/question_ddl.sql`).
+- **Packaging:** `Dockerfile` + `docker-compose.yml`; Kubernetes manifests in `k8s/`.
 
-## Layout
+## Directory Layout
 
-- `src/server.js` — process entry point (starts HTTP listener)
-- `src/app.js` — Express app factory; wires components and routes
-- `src/components/game` — GameComponent (game lifecycle, play, score)
-- `src/components/question` — QuestionComponent (questions, answers, caching)
-- `src/components/user` — UserComponent (auth service, middleware, routes)
-- `src/components/admin` — AdminComponent (admin question/user routes)
-- `src/domain` — `Game`, `Question`, `User`, `Admin`, `GameStateMachine`
-- `src/infrastructure` — cache, broker, security, metrics, logger, http
-- `src/persistence` — repository interfaces + in-memory/postgres backends
-- `tests/` — node:test suites
-- `openapi.yaml`, `proto/`, `sql/`, `k8s/` — contract and deployment artifacts
+```text
+src/
+  main.py                    # entry point
+  domain/models.py           # Game, Question, User, Admin, GameStateMachine
+  components/                # GameComponent, QuestionComponent, UserComponent, AdminComponent
+  storage/repository.py      # Repository ABC, InMemoryRepository, SQLiteRepository
+  ui/app.py                  # Tkinter scenes (intro, menu, gameplay, ending, admin, help, history)
+sql/                         # PostgreSQL DDL artifacts
+proto/internal.proto         # internal gRPC-style contracts
+openapi.yaml                 # external REST contract
+k8s/                         # deployment + service manifests
+tests/                       # pytest suite
+```
 
 ## Conventions
 
-- CommonJS modules with `'use strict'`.
-- Constructor dependency injection: services take `{ repository }` objects.
-- Repositories implement the interfaces in
-  `src/persistence/repository-interfaces.js`.
-- Use `src/errors.js` error classes; the central handler in `src/app.js` maps
-  them to HTTP statuses.
-- Domain models mirror the class diagram; `GameStateMachine` mirrors the state
-  diagram (`Playing`, `Paused`, `GameOver`).
-- Defaults use `PERSISTENCE=memory`, `CACHE_PROVIDER=memory`,
-  `BROKER_PROVIDER=memory` so no external services are required.
-- No placeholder `TODO` bodies.
+- Use absolute imports (`from domain.models import ...`) with `src` on `sys.path`.
+  `pytest.ini` sets `pythonpath = src`.
+- Domain models own behavior; components own orchestration; the repository
+  contract decouples persistence.
+- The game state machine is strict: `None -> Playing`, `Playing -> Paused`,
+  `Paused -> Playing`, `Playing -> GameOver`. Illegal transitions raise
+  `InvalidTransitionError`.
+- Correct answers award `Game.POINTS_PER_CORRECT` (10) points.
+- Keep the GUI logic thin; pure helpers (`build_feedback`, `ending_feedback`,
+  `parse_options`) live at module level in `src/ui/app.py` so they can be tested
+  headlessly.
 
 ## Commands
 
 ```bash
-npm install
-npm run syntax   # node --check on every JS file (does not execute files)
-npm test         # node:test auto-discovery (do not pass a directory argument)
-npm start        # start API on http://localhost:3000
-npm run dev      # start with node --watch
-
-docker compose up --build
-kubectl apply -f k8s/
+pip install -r requirements.txt
+python src/main.py                  # run the game
+python -m pytest tests/ -v          # run the test suite
+python -m compileall src tests      # syntax check
+docker compose run --rm test        # run tests in a container
 ```
 
-## Verification notes
+## Notes for Future Sessions
 
-- `node --test tests/` fails on some platforms; use `node --test` (auto-discovery).
-- Do not `require('src/server.js')` inside tooling scripts — it starts a
-  listener and keeps the event loop alive.
+- Default seeded admin credentials: `admin` / `admin123`. Default questions are
+  seeded automatically when the repository is empty.
+- The GUI smoke test skips gracefully when `$DISPLAY` is unavailable; component
+  and persistence tests are fully headless.
+- Specification artifacts (`openapi.yaml`, `proto/internal.proto`, `sql/*.sql`,
+  `k8s/*.yaml`, `traceability_matrix.csv`) are kept at the repository root and
+  must remain in sync with `src/` changes.

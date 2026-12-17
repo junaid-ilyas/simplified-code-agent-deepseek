@@ -54,7 +54,7 @@ No Python installation is needed.
    (source, manifest, README, tests, Dockerfile, AGENT.md). Click **Open Output Folder** to
    browse the files.
 
-Sample output from a verified live `deepseek-v4-pro` run (**78 generated files**, **52/52 JS syntax OK**, **28/28 generated tests passing**, ~$0.38 off-peak) is in [examples/space_fractions_run/](examples/space_fractions_run/), with the full turn-by-turn audit log in [transcript.jsonl](examples/space_fractions_run/.agent_logs/transcript.jsonl).
+Sample output from a verified live `deepseek-v4-pro` run (**playable Python Tkinter Desktop Game**, **17 turns**, **34 generated files**, **45/45 generated pytest tests passing**, ~$0.20 off-peak) is in [examples/space_fractions_run/](examples/space_fractions_run/), with the full turn-by-turn audit log in [transcript.jsonl](examples/space_fractions_run/.agent_logs/transcript.jsonl). Run it with `python examples/space_fractions_run/src/main.py` (default admin login: `admin` / `admin123`).
 
 ---
 

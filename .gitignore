@@ -5,6 +5,7 @@ __pycache__/
 build/
 dist/
 generated_project/
+generated_desktop_game/
 node_modules/
 .venv/
 venv/

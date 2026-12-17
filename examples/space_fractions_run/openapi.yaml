@@ -1,641 +1,202 @@
 openapi: 3.0.0
 info:
   title: Space Fractions API
-  description: |
-    API for the Space Fractions game — a web-based interactive learning tool
-    that helps sixth-grade students improve fraction-solving skills.
-
-    The API exposes the GameComponent (game lifecycle and play), the
-    QuestionComponent (question reads), the UserComponent (authentication and
-    authorization), and the AdminComponent (question/user management).
+  description: API for the Space Fractions fraction-learning game (GameComponent external contract).
   version: 1.0.0
 servers:
-  - url: http://localhost:3000
-    description: Local development server
-tags:
-  - name: System
-    description: Health, readiness, and observability endpoints
-  - name: Game
-    description: Game lifecycle and play endpoints (GameComponent)
-  - name: Questions
-    description: Question read endpoints (QuestionComponent)
-  - name: Auth
-    description: Authentication endpoints (UserComponent)
-  - name: Admin
-    description: Administrative question and user management endpoints
+  - url: http://localhost:8080/api/v1
 paths:
-  /health:
-    get:
-      tags: [System]
-      summary: Liveness probe
-      operationId: getHealth
-      responses:
-        '200':
-          description: Service is alive
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Health'
-  /ready:
-    get:
-      tags: [System]
-      summary: Readiness probe
-      operationId: getReady
-      responses:
-        '200':
-          description: Service is ready to accept traffic
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Ready'
-  /metrics:
-    get:
-      tags: [System]
-      summary: Prometheus metrics
-      operationId: getMetrics
-      responses:
-        '200':
-          description: Prometheus text exposition format
-          content:
-            text/plain:
-              schema:
-                type: string
-  /help:
-    get:
-      tags: [Game]
-      summary: View game help
-      operationId: viewHelp
-      responses:
-        '200':
-          description: Help content
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Help'
   /play:
     get:
-      tags: [Game]
       summary: Play the game
-      description: |
-        Starts a new game for the authenticated user and returns the first
-        fraction prompt. This is the REST realization of the Use Case "Play Game"
-        and of SequenceDiagram1's User -> Game -> Question -> User flow.
+      description: Start a new game session and return the assigned game ID.
       operationId: playGame
-      security:
-        - bearerAuth: []
       responses:
-        '200':
+        "200":
           description: Game started
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/GameStarted'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-  /games/{gameId}:
+                type: object
+                required: [gameId]
+                properties:
+                  gameId:
+                    type: integer
+                    description: Game ID
+  /games/{gameId}/question:
     get:
-      tags: [Game]
-      summary: Get game state
-      operationId: getGame
-      security:
-        - bearerAuth: []
+      summary: Get the current question prompt
+      operationId: getCurrentQuestion
       parameters:
-        - $ref: '#/components/parameters/gameId'
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: integer
       responses:
-        '200':
-          description: Current game state
+        "200":
+          description: Current question
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Game'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /games/{gameId}/score:
-    get:
-      tags: [Game]
-      summary: View score
-      description: Use Case "View Score".
-      operationId: viewScore
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: '#/components/parameters/gameId'
-      responses:
-        '200':
-          description: Current score
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Score'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /games/{gameId}/answers:
+                type: object
+                required: [prompt, options]
+                properties:
+                  prompt:
+                    type: string
+                  options:
+                    type: array
+                    items:
+                      type: string
+  /games/{gameId}/answer:
     post:
-      tags: [Game]
       summary: Submit an answer
       operationId: submitAnswer
-      security:
-        - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/gameId'
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: integer
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [answer]
+              required: [answerIndex]
               properties:
-                answer:
-                  type: string
-                  description: The selected option text (e.g. "3/4") or zero-based option index
+                answerIndex:
+                  type: integer
       responses:
-        '200':
+        "200":
           description: Answer result
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AnswerResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /games/{gameId}/pause:
-    post:
-      tags: [Game]
-      summary: Pause the game
-      operationId: pauseGame
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: '#/components/parameters/gameId'
-      responses:
-        '200':
-          description: Game paused
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GameTransition'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-  /games/{gameId}/resume:
-    post:
-      tags: [Game]
-      summary: Resume the game
-      operationId: resumeGame
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: '#/components/parameters/gameId'
-      responses:
-        '200':
-          description: Game resumed
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GameTransition'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-  /games/{gameId}/complete:
-    post:
-      tags: [Game]
-      summary: Complete the game
-      operationId: completeGame
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: '#/components/parameters/gameId'
-      responses:
-        '200':
-          description: Game completed
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Score'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
+                type: object
+                properties:
+                  correct:
+                    type: boolean
+                  score:
+                    type: integer
+                  finished:
+                    type: boolean
   /questions:
     get:
-      tags: [Questions]
       summary: List questions
       operationId: listQuestions
-      security:
-        - bearerAuth: []
       responses:
-        '200':
+        "200":
           description: Question list
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Question'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-  /questions/{questionId}:
-    get:
-      tags: [Questions]
-      summary: Get a question
-      operationId: getQuestion
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: '#/components/parameters/questionId'
+                  $ref: "#/components/schemas/Question"
+    post:
+      summary: Add a question
+      operationId: addQuestion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuestionInput"
       responses:
-        '200':
-          description: Question
+        "201":
+          description: Created question
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Question'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
+                $ref: "#/components/schemas/Question"
+  /questions/{questionId}:
+    put:
+      summary: Update a question
+      operationId: updateQuestion
+      parameters:
+        - name: questionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuestionInput"
+      responses:
+        "200":
+          description: Updated question
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+    delete:
+      summary: Delete a question
+      operationId: deleteQuestion
+      parameters:
+        - name: questionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
   /auth/register:
     post:
-      tags: [Auth]
-      summary: Register a new user
+      summary: Register a user
       operationId: registerUser
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/RegisterRequest'
+              type: object
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
       responses:
-        '201':
-          description: Registered user and bearer token
+        "201":
+          description: Registered user
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AuthResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '409':
-          $ref: '#/components/responses/Conflict'
+                $ref: "#/components/schemas/User"
   /auth/login:
     post:
-      tags: [Auth]
-      summary: Log in
+      summary: Authenticate a user
       operationId: loginUser
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/LoginRequest'
-      responses:
-        '200':
-          description: Logged-in user and bearer token
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AuthResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-  /auth/me:
-    get:
-      tags: [Auth]
-      summary: Get the authenticated user
-      operationId: getMe
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Current user
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/User'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-  /admin/users:
-    get:
-      tags: [Admin]
-      summary: List all users (admin only)
-      operationId: listUsers
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: User list
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/User'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-  /admin/questions:
-    post:
-      tags: [Admin]
-      summary: Create a question (admin only)
-      description: Use Case "Update Questions" (SequenceDiagram2 Admin -> Question).
-      operationId: createQuestion
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/QuestionInput'
-      responses:
-        '201':
-          description: Created question
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Question'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-  /admin/questions/bulk:
-    post:
-      tags: [Admin]
-      summary: Bulk upsert questions (admin only)
-      operationId: bulkUpsertQuestions
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
               type: object
-              required: [questions]
+              required: [username, password]
               properties:
-                questions:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/QuestionInput'
+                username:
+                  type: string
+                password:
+                  type: string
       responses:
-        '200':
-          description: Bulk upsert result
+        "200":
+          description: Authenticated user
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/BulkUpdateResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-  /admin/questions/{questionId}:
-    put:
-      tags: [Admin]
-      summary: Update a question (admin only)
-      operationId: updateQuestion
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: '#/components/parameters/questionId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/QuestionInput'
-      responses:
-        '200':
-          description: Updated question
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Question'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    delete:
-      tags: [Admin]
-      summary: Delete a question (admin only)
-      operationId: deleteQuestion
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: '#/components/parameters/questionId'
-      responses:
-        '200':
-          description: Deletion result
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DeleteResult'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
+                $ref: "#/components/schemas/User"
 components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-      description: HMAC-signed bearer token issued by /auth/register or /auth/login.
-  parameters:
-    gameId:
-      name: gameId
-      in: path
-      required: true
-      description: Game identifier (UUID)
-      schema:
-        type: string
-        format: uuid
-    questionId:
-      name: questionId
-      in: path
-      required: true
-      description: Question identifier
-      schema:
-        type: string
-  responses:
-    BadRequest:
-      description: Invalid request payload
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-    Unauthorized:
-      description: Missing or invalid bearer token
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-    Forbidden:
-      description: Insufficient privileges
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-    NotFound:
-      description: Resource not found
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-    Conflict:
-      description: Resource state conflict
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
   schemas:
-    Health:
-      type: object
-      properties:
-        status:
-          type: string
-          example: ok
-        uptimeSeconds:
-          type: integer
-    Ready:
-      type: object
-      properties:
-        status:
-          type: string
-          example: ready
-        persistence:
-          type: string
-          enum: [memory, postgres]
-    Help:
-      type: object
-      properties:
-        message:
-          type: string
-        howToPlay:
-          type: array
-          items:
-            type: string
-        states:
-          type: array
-          items:
-            type: string
-            enum: [Playing, Paused, GameOver]
-    Game:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        userId:
-          type: string
-          format: uuid
-        state:
-          type: string
-          enum: [Playing, Paused, GameOver]
-        score:
-          type: integer
-        currentQuestionIndex:
-          type: integer
-        totalQuestions:
-          type: integer
-        createdAt:
-          type: string
-          format: date-time
-    GameStarted:
-      type: object
-      properties:
-        gameId:
-          type: string
-          format: uuid
-          description: Game ID
-        state:
-          type: string
-          enum: [Playing, Paused, GameOver]
-        score:
-          type: integer
-        prompt:
-          type: string
-        totalQuestions:
-          type: integer
-    Score:
-      type: object
-      properties:
-        gameId:
-          type: string
-          format: uuid
-        state:
-          type: string
-          enum: [Playing, Paused, GameOver]
-        score:
-          type: integer
-        totalQuestions:
-          type: integer
-    AnswerResult:
-      type: object
-      properties:
-        gameId:
-          type: string
-          format: uuid
-        state:
-          type: string
-          enum: [Playing, Paused, GameOver]
-        score:
-          type: integer
-        correct:
-          type: boolean
-        correctAnswer:
-          type: string
-        explanation:
-          type: string
-        gameOver:
-          type: boolean
-        remainingQuestions:
-          type: integer
-    GameTransition:
-      type: object
-      properties:
-        gameId:
-          type: string
-          format: uuid
-        state:
-          type: string
-          enum: [Playing, Paused, GameOver]
     Question:
       type: object
+      required: [id, prompt, options, correctIndex]
       properties:
         id:
           type: string
@@ -645,88 +206,28 @@ components:
           type: array
           items:
             type: string
-        correctAnswerIndex:
+        correctIndex:
           type: integer
-        explanation:
-          type: string
     QuestionInput:
       type: object
-      required: [prompt, options, correctAnswerIndex]
+      required: [prompt, options, correctIndex]
       properties:
-        id:
-          type: string
         prompt:
           type: string
         options:
           type: array
-          minItems: 2
           items:
             type: string
-        correctAnswerIndex:
+        correctIndex:
           type: integer
-        explanation:
-          type: string
     User:
       type: object
+      required: [id, username, role]
       properties:
         id:
           type: string
-          format: uuid
         username:
           type: string
         role:
           type: string
           enum: [user, admin]
-    RegisterRequest:
-      type: object
-      required: [username, password]
-      properties:
-        username:
-          type: string
-          minLength: 1
-        password:
-          type: string
-          minLength: 6
-          format: password
-    LoginRequest:
-      type: object
-      required: [username, password]
-      properties:
-        username:
-          type: string
-        password:
-          type: string
-          format: password
-    AuthResponse:
-      type: object
-      properties:
-        user:
-          $ref: '#/components/schemas/User'
-        token:
-          type: string
-    BulkUpdateResult:
-      type: object
-      properties:
-        updated:
-          type: integer
-        questionIds:
-          type: array
-          items:
-            type: string
-    DeleteResult:
-      type: object
-      properties:
-        deleted:
-          type: boolean
-        questionId:
-          type: string
-    Error:
-      type: object
-      properties:
-        error:
-          type: object
-          properties:
-            code:
-              type: string
-            message:
-              type: string
