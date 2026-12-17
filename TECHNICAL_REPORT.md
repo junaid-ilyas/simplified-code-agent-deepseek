@@ -2,7 +2,7 @@
 
 **Evaluation Context:** Wuhan University — CSC Type B Evaluation Task  
 **Target Model:** `deepseek-v4-pro` (via official DeepSeek API: `https://api.deepseek.com`)  
-**Deliverable:** Standalone Windows Desktop Application ([dist\CodeAgent.exe](dist/CodeAgent.exe))
+**Deliverable:** Standalone Windows Desktop Application ([`CodeAgent.exe` — Release v1.0.0](https://github.com/junaid-ilyas/simplified-code-agent-deepseek/releases/latest))
 
 ---
 
@@ -92,9 +92,9 @@ Implemented in [app.py](src/gui/app.py):
 ### 5.2 Standalone Executable Build
 Implemented in [build_exe.ps1](build_exe.ps1):
 - Uses `PyInstaller --noconfirm --clean --onefile --windowed --name CodeAgent --paths . src/main.py`.
-- Output binary: [dist\CodeAgent.exe](dist/CodeAgent.exe) (**33.60 MB**), bundling Python 3.12, Tkinter/Tcl, `openai`, and `PyYAML` so target Windows machines require no pre-installed Python runtime.
+- Output binary: [`CodeAgent.exe`](https://github.com/junaid-ilyas/simplified-code-agent-deepseek/releases/latest) (built locally to `dist\CodeAgent.exe` and published via GitHub Actions Releases), bundling Python 3.12, Tkinter/Tcl, `openai`, and `PyYAML` so target Windows machines require no pre-installed Python runtime.
 - **Configuration & Secret Management:** Implemented in [config.py](src/config.py); `DEEPSEEK_API_KEY` and workspace settings are persisted exclusively in `.env` (or read from process environment variables) with no `config.json` file.
-- **Executable-relative Auto-Detection:** (`candidate_app_dirs`) checks both `dist\` and its parent folder (`D:\TaskV1\`) to locate `.env` and pre-fill input Markdown paths cleanly.
+- **Executable-relative Auto-Detection:** (`candidate_app_dirs`) checks both the executable folder (e.g., `dist\`) and its parent folder (the repository root) to locate `.env` and pre-fill input Markdown paths cleanly.
 
 ---
 
@@ -147,11 +147,11 @@ python -m pytest tests/ -v
 
 - **PyInstaller Packaging Verification:** `powershell -ExecutionPolicy Bypass -File .\build_exe.ps1` exited with code `0`, producing `dist\CodeAgent.exe` (~33.6 MB), verified to launch and remain active cleanly on Windows.
 - **Verified Live `deepseek-v4-pro` End-to-End Run ([examples/space_fractions_run/](examples/space_fractions_run/)):**
-  - **Generated output:** **Playable Python Tkinter Desktop Game** (**34 files** generated cleanly in **17 turns**, **0 compactions**, `session_complete`) covering all 6 deliverables (`src/main.py`, `src/gui/`, `src/domain/`, `src/components/`, `src/storage/`, `requirements.txt`, `Dockerfile` + `docker-compose.yml`, `openapi.yaml`, `proto/internal.proto`, SQL DDLs, Kubernetes deployment, `architecture.md`, `traceability_matrix.csv`, `README.md`, `AGENT.md`, and 5 `pytest` test modules).
+  - **Generated output:** **Playable Python Tkinter Desktop Game** (**34 files** generated cleanly in **17 turns**, **0 compactions**, `session_complete`) covering all 6 deliverables (`src/main.py`, `src/ui/`, `src/domain/`, `src/components/`, `src/storage/`, `requirements.txt`, `Dockerfile` + `docker-compose.yml`, `openapi.yaml`, `proto/internal.proto`, SQL DDLs, Kubernetes deployment, `architecture.md`, `traceability_matrix.csv`, `README.md`, `AGENT.md`, and 5 `pytest` test modules).
   - **Generated project verification:** `python -m pytest tests/ -v` (**45/45 tests passing**, 0 failures — covering domain models, `GameStateMachine`, all 4 components, SQLite + in-memory persistence, and Tkinter GUI smoke tests), plus live interactive gameplay verified on Windows (Intro → Main Menu → Fraction Quiz → Pause/Resume → Score → Admin panel).
   - **Empirical engineering fixes discovered during live testing:**
     1. *Thinking-mode `reasoning_content` passback:* required by `deepseek-v4-pro` on multi-turn tool calls (HTTP 400 otherwise).
     2. *Compaction-amnesia loop:* raised `MAX_HISTORY_CHARS` from `220_000` to `420_000`, expanded preserved tail to 16 messages, and injected the deterministic `written_files` manifest into compaction notices (cutting a 50-turn run with 3 compactions down to 17 turns with 0 compactions).
     3. *Windows process-tree timeout:* replaced `subprocess.run` with `Popen` + `taskkill /F /T` on timeout so hung child servers cannot block stdout pipes.
     4. *`list_dir` filtering:* excluded `node_modules/` and cache folders so workspace listings stay readable.
-  - **Full audit trail & cost:** recorded in [examples/space_fractions_run/.agent_logs/transcript.jsonl](examples/space_fractions_run/.agent_logs/transcript.jsonl) (`1,063,199` mostly-cached prompt tokens + `61,592` completion tokens = `1,124,791` total tokens; **~$0.20 off-peak**, well within the **$1.00** budget).
+  - **Full audit trail & cost:** recorded in [examples/space_fractions_run/.agent_logs/transcript.jsonl](examples/space_fractions_run/.agent_logs/transcript.jsonl) (`1,063,199` mostly-cached prompt tokens + `61,592` completion tokens = `1,124,791` total tokens; **~\$0.20 off-peak**, well within the **\$1.00** budget).
