@@ -1,8 +1,12 @@
 # Simplified Code Agent (`deepseek-v4-pro`)
 
+[![CI & Windows Build](https://github.com/junaid-ilyas/simplified-code-agent-deepseek/actions/workflows/build.yml/badge.svg)](https://github.com/junaid-ilyas/simplified-code-agent-deepseek/actions/workflows/build.yml)
+[![Latest Release](https://img.shields.io/github/v/release/junaid-ilyas/simplified-code-agent-deepseek?label=CodeAgent.exe)](https://github.com/junaid-ilyas/simplified-code-agent-deepseek/releases/latest)
+
 > **Evaluation context:** Wuhan University CSC Type B evaluation task  
 > **Task specification:** [Task1-EN.docx](Task1-EN.docx)  
-> **Technical and research report:** [TECHNICAL_REPORT.md](TECHNICAL_REPORT.md)
+> **Technical and research report:** [TECHNICAL_REPORT.md](TECHNICAL_REPORT.md)  
+> **Windows Executable:** [Download `CodeAgent.exe` (v1.0.0)](https://github.com/junaid-ilyas/simplified-code-agent-deepseek/releases/latest)
 
 `CodeAgent.exe` is a Windows desktop **code agent**. Its design follows how the open-source
 **Claude Code** projects work, and it uses **`deepseek-v4-pro`** through the official DeepSeek API.
@@ -32,7 +36,7 @@ the output folder you choose. The model's reasoning and answers stream live into
 
 No Python installation is needed.
 
-1. **Download:** get `CodeAgent.exe` from this repository's **Releases** page, or from the
+1. **Download:** get `CodeAgent.exe` from the [**Releases (v1.0.0)**](https://github.com/junaid-ilyas/simplified-code-agent-deepseek/releases/latest) page, or from the
    **Actions → CI & Windows Build** artifacts. Put it in the repository folder (or in a `dist\`
    subfolder of it) so it can find the two input `.md` files automatically.
 2. **API key:** enter your DeepSeek API key (from `platform.deepseek.com/api_keys`) and click
@@ -50,7 +54,7 @@ No Python installation is needed.
    (source, manifest, README, tests, Dockerfile, AGENT.md). Click **Open Output Folder** to
    browse the files.
 
-Sample output from a verified live `deepseek-v4-pro` run (**78 generated files**, **28/28 generated tests passing**) is in [examples/space_fractions_run/](examples/space_fractions_run/).
+Sample output from a verified live `deepseek-v4-pro` run (**78 generated files**, **52/52 JS syntax OK**, **28/28 generated tests passing**, ~$0.38 off-peak) is in [examples/space_fractions_run/](examples/space_fractions_run/), with the full turn-by-turn audit log in [transcript.jsonl](examples/space_fractions_run/.agent_logs/transcript.jsonl).
 
 ---
 
