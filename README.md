@@ -106,10 +106,9 @@ Both files are added to the system prompt, and the log shows which files were lo
 
 ```powershell
 python -m pip install -r requirements.txt
-python src/main.py                                # run the GUI from source
-python -m pytest tests/ -v                        # 19 tests
-powershell -ExecutionPolicy Bypass -File .\build_exe.ps1   # build dist\CodeAgent.exe
+python src/main.py                                         # run the GUI from source
+python -m pytest tests/ -v                                 # run all 19 tests
+powershell -ExecutionPolicy Bypass -File .\build_exe.ps1   # rebuild dist\CodeAgent.exe
 ```
 
-To publish a release, push a version tag (`git tag v1.0.0; git push --tags`). GitHub Actions
-then runs the tests, builds `CodeAgent.exe` and attaches it to the release.
+Automated builds: [.github/workflows/build.yml](.github/workflows/build.yml) runs the 19-test suite and compiles `CodeAgent.exe` on `windows-latest` on every push and release tag.
