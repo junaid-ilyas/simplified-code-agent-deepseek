@@ -1,9 +1,8 @@
 # Simplified Code Agent (`deepseek-v4-pro`)
 
-> **Evaluation context:** Wuhan University CSC Type B evaluation task
-> **Task specification:** [Task1-EN.docx](Task1-EN.docx)
+> **Evaluation context:** Wuhan University CSC Type B evaluation task  
+> **Task specification:** [Task1-EN.docx](Task1-EN.docx)  
 > **Technical and research report:** [TECHNICAL_REPORT.md](TECHNICAL_REPORT.md)
-> **Video walkthrough:** _add the YouTube link here_
 
 `CodeAgent.exe` is a Windows desktop **code agent**. Its design follows how the open-source
 **Claude Code** projects work, and it uses **`deepseek-v4-pro`** through the official DeepSeek API.
